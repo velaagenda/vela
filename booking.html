@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Reservar cita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pk:#C4857A;--pkd:#a86d63;--pkl:#f0dbd8;--pks:#faf5f4;
+  --bg:#ffffff;--card:#fdf9f7;--border:#ecddd9;
+  --txt:#2a2320;--txt2:#7a6e6b;--txt3:#b0a6a2;
+  --espresso:#2a2320;
+  --radius:16px;--radius-pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+
+#header{background:var(--card);border-bottom:0.5px solid var(--border);padding:28px 20px 22px;text-align:center;}
+.logo-wrap{width:72px;height:72px;border-radius:50%;background:var(--pkl);border:0.5px solid var(--border);margin:0 auto 14px;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.logo-wrap img{width:100%;height:100%;object-fit:cover;}
+.logo-wrap svg{width:30px;height:30px;stroke:var(--pk);fill:none;stroke-width:1.3;}
+.biz-name{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;letter-spacing:0.03em;color:var(--txt);line-height:1.2;margin-bottom:4px;}
+.loc-name{font-size:11px;color:var(--txt2);letter-spacing:0.08em;text-transform:uppercase;}
+.header-rule{width:32px;height:1px;background:var(--pk);margin:12px auto 0;opacity:0.6;}
+.lang-row{display:flex;justify-content:center;gap:6px;margin-top:14px;}
+.lang-btn{padding:4px 14px;border-radius:var(--radius-pill);border:0.5px solid var(--border);background:transparent;color:var(--txt2);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.lang-btn.active{background:var(--pk);color:#fff;border-color:var(--pk);}
+
+#main{max-width:520px;margin:0 auto;padding:24px 16px;}
+
+.card{background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:20px;margin-bottom:14px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;margin-bottom:16px;color:var(--txt);}
+
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.fg label{font-size:10px;font-weight:500;color:var(--txt2);text-transform:uppercase;letter-spacing:0.1em;}
+.fg input,.fg select{padding:10px 16px;border:0.5px solid var(--border);border-radius:var(--radius-pill);font-size:14px;color:var(--txt);outline:none;background:var(--bg);transition:border .15s;font-family:'DM Sans',sans-serif;width:100%;}
+.fg input:focus,.fg select:focus{border-color:var(--pk);}
+.fg input::placeholder{color:var(--txt3);}
+
+#phone-status{font-size:11px;margin-top:5px;display:none;padding:7px 14px;border-radius:var(--radius-pill);}
+
+.svc-list{display:flex;flex-direction:column;gap:8px;}
+.svc-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;border:0.5px solid var(--border);cursor:pointer;transition:all .15s;background:var(--bg);}
+.svc-item:hover{border-color:var(--pk);}
+.svc-item.selected{border-color:var(--pk);background:var(--pks);}
+.svc-check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.svc-item.selected .svc-check{background:var(--pk);border-color:var(--pk);}
+.svc-item.selected .svc-check::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff;}
+.svc-info{flex:1;}
+.svc-name{font-size:13px;color:var(--txt);}
+.svc-dur{font-size:11px;color:var(--txt3);margin-top:1px;}
+.svc-price-label{font-size:10px;color:#4a7c5a;margin-top:2px;}
+.svc-price{font-size:14px;font-weight:500;color:var(--pk);flex-shrink:0;}
+
+/* DEPOSIT BOX */
+.deposit-box{background:#fffcf0;border:0.5px solid #e8d5a0;border-radius:12px;padding:16px 18px;margin:12px 0;}
+.deposit-box-title{font-size:13px;font-weight:500;color:#7a5c00;margin-bottom:6px;}
+.deposit-amount{font-family:'Cormorant Garamond',serif;font-size:22px;color:#7a5c00;margin-bottom:10px;}
+.deposit-methods{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.deposit-method{display:flex;align-items:flex-start;gap:10px;background:#fff8e6;border-radius:8px;padding:10px 12px;}
+.deposit-method-icon{font-size:16px;flex-shrink:0;}
+.deposit-method-body{font-size:12px;color:#7a5c00;line-height:1.5;}
+.deposit-method-title{font-weight:500;margin-bottom:2px;}
+.deposit-deadline{font-size:11px;color:#a07000;background:#fff3cc;border-radius:8px;padding:8px 12px;margin-top:8px;line-height:1.5;}
+
+/* CONFIRMATION SCREENS */
+.success-box{text-align:center;padding:32px 20px;}
+.success-icon{width:56px;height:56px;border-radius:50%;background:var(--pkl);margin:0 auto 18px;display:flex;align-items:center;justify-content:center;}
+.success-icon svg{width:24px;height:24px;stroke:var(--pk);fill:none;stroke-width:2;stroke-linecap:round;}
+.success-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;margin-bottom:8px;}
+.success-sub{font-size:13px;color:var(--txt2);margin-bottom:20px;line-height:1.7;}
+.success-note{font-size:12px;color:var(--txt2);background:var(--pks);border:0.5px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:20px;line-height:1.65;text-align:left;}
+.success-note strong{color:var(--txt);display:block;margin-bottom:4px;}
+
+/* PENDING CONFIRMATION SCREEN (deposit required) */
+.pending-icon{width:56px;height:56px;border-radius:50%;background:#fff8e6;border:0.5px solid #e8d5a0;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.pending-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;margin-bottom:8px;color:var(--txt);}
+.pending-sub{font-size:13px;color:var(--txt2);margin-bottom:16px;line-height:1.7;}
+.pending-steps{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;text-align:left;}
+.pending-step{display:flex;gap:10px;align-items:flex-start;background:var(--pks);border-radius:10px;padding:10px 14px;}
+.pending-step-num{width:20px;height:20px;border-radius:50%;background:var(--pk);color:#fff;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.pending-step-text{font-size:12px;color:var(--txt2);line-height:1.55;}
+.pending-step-text strong{color:var(--txt);display:block;margin-bottom:2px;}
+.pending-warning{font-size:11px;color:#a07000;background:#fff8e6;border:0.5px solid #e8d5a0;border-radius:10px;padding:10px 14px;margin-bottom:20px;line-height:1.6;text-align:left;}
+
+.wa-btn{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;padding:12px 24px;border-radius:var(--radius-pill);font-size:13px;font-weight:500;text-decoration:none;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;letter-spacing:0.03em;width:100%;justify-content:center;}
+.wa-btn svg{width:18px;height:18px;fill:currentColor;stroke:none;}
+
+.submit-btn{width:100%;padding:14px;background:var(--pk);color:#fff;border:none;border-radius:var(--radius-pill);font-size:14px;font-weight:500;cursor:pointer;transition:background .15s;font-family:'DM Sans',sans-serif;letter-spacing:0.04em;margin-top:4px;}
+.submit-btn:hover{background:var(--pkd);}
+.submit-btn:disabled{background:var(--txt3);cursor:not-allowed;}
+
+.loading{text-align:center;padding:48px 20px;color:var(--txt2);font-size:13px;}
+.loading-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pk);margin:0 3px;animation:bounce 1.2s infinite;}
+.loading-dot:nth-child(2){animation-delay:.2s;}
+.loading-dot:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-6px);}}
+.err{background:#fff5f4;border:0.5px solid var(--pkl);border-radius:10px;padding:12px 16px;color:#a0443a;font-size:12px;margin-bottom:14px;display:none;}
+/* POLICY MODALS */
+.policy-overlay{position:fixed;inset:0;background:rgba(42,35,32,.55);z-index:500;display:none;align-items:flex-end;justify-content:center;padding:0;}
+.policy-overlay.open{display:flex;}
+.policy-sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:85vh;overflow-y:auto;padding:24px 20px 40px;}
+.policy-handle{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 16px;}
+.policy-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;margin-bottom:4px;color:var(--txt);}
+.policy-subtitle{font-size:11px;color:var(--txt2);margin-bottom:16px;letter-spacing:0.06em;}
+.policy-rule{height:0.5px;background:var(--border);margin:14px 0;}
+.policy-h{font-size:12px;font-weight:500;color:var(--txt);margin:14px 0 4px;letter-spacing:0.04em;}
+.policy-p{font-size:12px;color:var(--txt2);line-height:1.7;margin-bottom:8px;}
+.policy-close{width:100%;padding:12px;background:var(--espresso);color:#fff;border:none;border-radius:var(--radius-pill);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:20px;}
+
+/* POLICY LINK ROW */
+.policy-link-row{text-align:center;font-size:11px;color:var(--txt3);margin-top:10px;line-height:1.7;}
+.policy-link-row a{color:var(--txt2);text-decoration:underline;cursor:pointer;}
+
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="logo-wrap" id="logo-wrap">
+    <svg viewBox="0 0 24 24" id="logo-default"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    <img id="logo-img" style="display:none;width:100%;height:100%;object-fit:cover;" src="" onerror="this.style.display='none';document.getElementById('logo-default').style.display='block';"/>
+  </div>
+  <div class="biz-name" id="header-biz">Cargando...</div>
+  <div class="loc-name" id="header-loc"></div>
+  <div class="header-rule"></div>
+  <div class="lang-row">
+    <button class="lang-btn active" id="lb-es" onclick="setLang('es')">Español</button>
+    <button class="lang-btn" id="lb-en" onclick="setLang('en')">English</button>
+  </div>
+</div>
+
+<div id="main">
+  <div class="loading" id="loading-msg">
+    <span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span>
+    <div style="margin-top:12px;font-size:12px;">Cargando servicios...</div>
+  </div>
+
+  <div id="booking-form" style="display:none;">
+    <div class="card">
+      <div class="section-title" id="t-your-info">Tu información</div>
+      <!-- BUG FIX: phone FIRST, name second -->
+      <div class="fg">
+        <label id="t-phone-label">Teléfono / WhatsApp</label>
+        <input type="tel" id="bk-phone" placeholder="+52 664 000 0000" oninput="checkPhoneRegistration(this.value)"/>
+        <div id="phone-status"></div>
+      </div>
+      <div class="fg">
+        <label id="t-name-label">Nombre completo</label>
+        <input type="text" id="bk-name" placeholder="Tu nombre completo"/>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" id="t-select-svcs">Selecciona servicios</div>
+      <div class="svc-list" id="svc-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" id="t-select-dt">Fecha y hora</div>
+      <div class="fg">
+        <label id="t-date-label">Fecha</label>
+        <input type="date" id="bk-date"/>
+      </div>
+      <div class="fg">
+        <label id="t-time-label">Hora preferida</label>
+        <select id="bk-time" id="bk-time">
+          <option value="9:00 AM">9:00 AM</option>
+          <option value="9:15 AM">9:15 AM</option>
+          <option value="9:30 AM">9:30 AM</option>
+          <option value="9:45 AM">9:45 AM</option>
+          <option value="10:00 AM">10:00 AM</option>
+          <option value="10:15 AM">10:15 AM</option>
+          <option value="10:30 AM">10:30 AM</option>
+          <option value="10:45 AM">10:45 AM</option>
+          <option value="11:00 AM">11:00 AM</option>
+          <option value="11:15 AM">11:15 AM</option>
+          <option value="11:30 AM">11:30 AM</option>
+          <option value="11:45 AM">11:45 AM</option>
+          <option value="12:00 PM">12:00 PM</option>
+          <option value="12:15 PM">12:15 PM</option>
+          <option value="12:30 PM">12:30 PM</option>
+          <option value="12:45 PM">12:45 PM</option>
+          <option value="1:00 PM">1:00 PM</option>
+          <option value="1:15 PM">1:15 PM</option>
+          <option value="1:30 PM">1:30 PM</option>
+          <option value="1:45 PM">1:45 PM</option>
+          <option value="2:00 PM">2:00 PM</option>
+          <option value="2:15 PM">2:15 PM</option>
+          <option value="2:30 PM">2:30 PM</option>
+          <option value="2:45 PM">2:45 PM</option>
+          <option value="3:00 PM">3:00 PM</option>
+          <option value="3:15 PM">3:15 PM</option>
+          <option value="3:30 PM">3:30 PM</option>
+          <option value="3:45 PM">3:45 PM</option>
+          <option value="4:00 PM">4:00 PM</option>
+          <option value="4:15 PM">4:15 PM</option>
+          <option value="4:30 PM">4:30 PM</option>
+          <option value="4:45 PM">4:45 PM</option>
+          <option value="5:00 PM">5:00 PM</option>
+          <option value="5:15 PM">5:15 PM</option>
+          <option value="5:30 PM">5:30 PM</option>
+          <option value="5:45 PM">5:45 PM</option>
+          <option value="6:00 PM">6:00 PM</option>
+          <option value="6:15 PM">6:15 PM</option>
+          <option value="6:30 PM">6:30 PM</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label id="t-notes-label">Notas (opcional)</label>
+        <input type="text" id="bk-notes" placeholder="Alergias, preferencias..."/>
+      </div>
+    </div>
+
+    <div id="deposit-section" style="display:none;">
+      <div class="deposit-box">
+        <div class="deposit-box-title" id="t-deposit-required">Se requiere depósito para apartar tu lugar</div>
+        <div class="deposit-amount" id="deposit-amount-text"></div>
+        <div class="deposit-methods" id="deposit-methods-list"></div>
+        <div class="deposit-deadline" id="deposit-deadline-text"></div>
+      </div>
+    </div>
+
+    <div class="err" id="form-err"></div>
+    <button class="submit-btn" id="submit-btn" onclick="submitBooking()">Agendar cita</button>
+    <div class="policy-link-row" id="policy-row">
+      <span id="t-policy-intro">Al agendar aceptas nuestra</span>
+      <a onclick="openPolicy('privacy-modal')" id="t-policy-privacy">Política de Privacidad</a>
+      <span> y </span>
+      <a onclick="openPolicy('terms-modal')" id="t-policy-terms">Términos y Condiciones</a>
+      <br/>
+      <span id="t-cancel-note">Cancelaciones con +24hrs: crédito completo · Con -24hrs: depósito retenido</span>
+    </div>
+  </div>
+
+  <!-- SUCCESS: no deposit required -->
+  <div id="success-view" style="display:none;" class="card">
+    <div class="success-box">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="success-title" id="t-success-title">¡Cita confirmada!</div>
+      <div class="success-sub" id="success-details"></div>
+      <div class="success-note">
+        <strong id="t-success-note-title">¿Qué sigue?</strong>
+        <span id="t-success-note-body">Te esperamos el día de tu cita. Si necesitas hacer algún cambio o tienes alguna pregunta, con gusto te ayudamos por WhatsApp.</span>
+      </div>
+      <button class="wa-btn" id="wa-salon-btn">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        <span id="t-wa-contact">Contactar por WhatsApp</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- PENDING: deposit required -->
+  <div id="pending-view" style="display:none;" class="card">
+    <div class="success-box">
+      <div class="pending-icon">🌸</div>
+      <div class="pending-title" id="t-pending-title">¡Tu lugar está reservado!</div>
+      <div class="pending-sub" id="t-pending-sub">¡Ya casi! Recibimos tu solicitud — solo falta tu depósito para confirmar tu lugar. Puedes enviarlo por Mercado Pago o transferencia a nuestra CLABE. Escríbenos por WhatsApp y te confirmamos de inmediato. ¡Con gusto te ayudamos si tienes preguntas! 🌸</div>
+      <div class="pending-steps" id="pending-steps">
+        <div class="pending-step">
+          <div class="pending-step-num">1</div>
+          <div class="pending-step-text"><strong>Envía tu depósito</strong>Elige el método que más te convenga — verás las opciones abajo.</div>
+        </div>
+        <div class="pending-step">
+          <div class="pending-step-num">2</div>
+          <div class="pending-step-text"><strong>Te confirmamos por WhatsApp</strong>En cuanto recibamos tu depósito, te avisamos que tu cita está confirmada.</div>
+        </div>
+        <div class="pending-step">
+          <div class="pending-step-num">3</div>
+          <div class="pending-step-text"><strong>¡Listo!</strong>Solo preséntate el día de tu cita. ¡Te esperamos!</div>
+        </div>
+      </div>
+      <div class="pending-warning" id="pending-warning-text"></div>
+      <div id="pending-payment-methods" style="margin-bottom:14px;display:flex;flex-direction:column;gap:8px;text-align:left;"></div>
+      <button class="wa-btn" style="margin-bottom:10px;" id="wa-deposit-btn">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        <span id="t-wa-deposit">Enviar comprobante por WhatsApp</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SB_URL='https://tkthdppxhblhqjrpgryj.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRrdGhkcHB4aGJsaHFqcnBncnlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1MzYxNTIsImV4cCI6MjA5NzExMjE1Mn0.1eXZ44McaEEx4-Jpx36uGr4EoPGeXEdD8QkAavE88yo';
+const urlParams=new URLSearchParams(window.location.search);
+let LOCATION_ID=urlParams.get('loc')||null;
+
+async function sbFetch(table,query=''){
+  const r=await fetch(`${SB_URL}/rest/v1/${table}${query}`,{
+    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Range':'0-4999'}
+  });
+  return r.json();
+}
+async function sbPost(table,body){
+  const r=await fetch(`${SB_URL}/rest/v1/${table}`,{
+    method:'POST',
+    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=representation'},
+    body:JSON.stringify(body)
+  });
+  return r.json();
+}
+
+let lang='es';
+let loc=null;
+let services=[];
+let settings={};
+let selectedServices=[];
+let isRegisteredClient=false;
+
+const T={
+  es:{
+    your_info:'Tu información',name:'Nombre completo',phone:'Teléfono / WhatsApp',
+    select_svcs:'Selecciona servicios',select_dt:'Fecha y hora',
+    date:'Fecha',time:'Hora preferida',notes:'Notas (opcional)',notes_ph:'Alergias, preferencias...',
+    deposit_required:'Se requiere depósito para apartar tu lugar',
+    submit:'Agendar cita',
+    success_title:'¡Cita confirmada!',
+    success_note_title:'¿Qué sigue?',
+    success_note_body:'Te esperamos el día de tu cita. Si necesitas hacer algún cambio o tienes alguna pregunta, con gusto te ayudamos por WhatsApp.',
+    wa_contact:'Contactar por WhatsApp',
+    pending_title:'¡Tu lugar está reservado! 🌸',
+    pending_sub:'Recibimos tu solicitud. Tu cita quedará confirmada una vez que recibamos tu depósito.',
+    wa_deposit:'Enviar comprobante por WhatsApp',
+    err_name:'Por favor ingresa tu nombre',err_phone:'Por favor ingresa tu teléfono',
+    err_svc:'Por favor selecciona al menos un servicio',err_date:'Por favor selecciona una fecha',
+    registered:'✓ Cliente registrada — precios con tarjeta aplicados',
+    not_registered:'Teléfono no registrado — precios estándar',
+    policy_intro:'Al agendar aceptas nuestra',
+    policy_privacy:'Política de Privacidad',
+    policy_terms:'Términos y Condiciones',
+    cancel_note:'Cancelaciones con +24hrs: crédito completo · Con -24hrs: depósito retenido',
+    cancel_reminder:'Recuerda que si necesitas cancelar con más de 24 horas de anticipación, tu depósito se acreditará como saldo a favor para tu próxima visita. 🌸',
+  },
+  en:{
+    your_info:'Your information',name:'Full name',phone:'Phone / WhatsApp',
+    select_svcs:'Select services',select_dt:'Date & time',
+    date:'Date',time:'Preferred time',notes:'Notes (optional)',notes_ph:'Allergies, preferences...',
+    deposit_required:'A deposit is required to hold your appointment',
+    submit:'Book appointment',
+    success_title:'Appointment confirmed!',
+    success_note_title:"What's next?",
+    success_note_body:"We'll be waiting for you on the day of your appointment. If you need to make any changes or have questions, we're happy to help on WhatsApp.",
+    wa_contact:'Contact us on WhatsApp',
+    pending_title:'Your spot is reserved! 🌸',
+    pending_sub:'We received your request. Your appointment will be confirmed once we receive your deposit.',
+    wa_deposit:'Send payment confirmation on WhatsApp',
+    err_name:'Please enter your name',err_phone:'Please enter your phone number',
+    err_svc:'Please select at least one service',err_date:'Please select a date',
+    registered:'✓ Registered client — card prices applied',
+    not_registered:'Phone not registered — standard prices',
+    policy_intro:'By booking you accept our',
+    policy_privacy:'Privacy Policy',
+    policy_terms:'Terms & Conditions',
+    cancel_note:'Cancellations 24hrs+: full credit · Under 24hrs: deposit retained',
+    cancel_reminder:'Remember: if you need to cancel more than 24 hours before your appointment, your deposit will be credited as balance for your next visit. 🌸',
+  }
+};
+const t=k=>T[lang][k]||T.es[k]||k;
+
+function setLang(l){
+  lang=l;
+  document.getElementById('lb-es').classList.toggle('active',l==='es');
+  document.getElementById('lb-en').classList.toggle('active',l==='en');
+  applyTranslations();renderServices();
+}
+
+function applyTranslations(){
+  const el=id=>document.getElementById(id);
+  const set=(id,txt)=>{if(el(id))el(id).textContent=txt;};
+  set('t-your-info',t('your_info'));
+  set('t-phone-label',t('phone'));
+  set('t-name-label',t('name'));
+  set('t-select-svcs',t('select_svcs'));
+  set('t-select-dt',t('select_dt'));
+  set('t-date-label',t('date'));
+  set('t-time-label',t('time'));
+  set('t-notes-label',t('notes'));
+  set('t-deposit-required',t('deposit_required'));
+  if(el('bk-notes'))el('bk-notes').placeholder=t('notes_ph');
+  if(el('submit-btn'))el('submit-btn').textContent=t('submit');
+  set('t-success-title',t('success_title'));
+  set('t-success-note-title',t('success_note_title'));
+  set('t-success-note-body',t('success_note_body'));
+  set('t-wa-contact',t('wa_contact'));
+  set('t-pending-title',t('pending_title'));
+  set('t-pending-sub',t('pending_sub'));
+  set('t-wa-deposit',t('wa_deposit'));
+  set('t-policy-intro',t('policy_intro'));
+  set('t-policy-privacy',t('policy_privacy'));
+  set('t-policy-terms',t('policy_terms'));
+  set('t-cancel-note',t('cancel_note'));
+  // Switch privacy/terms content language
+  const esPriv=document.getElementById('privacy-content-es');
+  const enPriv=document.getElementById('privacy-content-en');
+  const esTerm=document.getElementById('terms-content-es');
+  const enTerm=document.getElementById('terms-content-en');
+  if(esPriv)esPriv.style.display=lang==='es'?'block':'none';
+  if(enPriv)enPriv.style.display=lang==='en'?'block':'none';
+  if(esTerm)esTerm.style.display=lang==='es'?'block':'none';
+  if(enTerm)enTerm.style.display=lang==='en'?'block':'none';
+}
+
+function applyLocationColors(primary,secondary){
+  if(primary)document.documentElement.style.setProperty('--pk',primary);
+  if(secondary){document.documentElement.style.setProperty('--pkl',secondary);document.documentElement.style.setProperty('--pks',secondary+'44');}
+}
+
+// Calculate deposit deadline based on appointment date/time
+function calcDeadline(dateStr,timeStr){
+  const apptDate=new Date(`${dateStr} ${timeStr}`);
+  const now=new Date();
+  const hoursUntil=(apptDate-now)/3600000;
+  if(hoursUntil>48){
+    // More than 48hrs away — 24hr deadline
+    const deadline=new Date(now.getTime()+24*3600000);
+    return{hours:24,text:lang==='es'
+      ?`⏰ Tienes 24 horas para enviar tu depósito y confirmar tu cita. Si no lo recibimos antes del ${deadline.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})} a las ${deadline.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}, el lugar quedará disponible para otras clientas.`
+      :`⏰ You have 24 hours to send your deposit and confirm your appointment. If we don't receive it by ${deadline.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} at ${deadline.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}, the spot will be released.`};
+  } else {
+    // Less than 48hrs — 2hrs before appt deadline
+    const deadline=new Date(apptDate.getTime()-2*3600000);
+    return{hours:2,text:lang==='es'
+      ?`⏰ Como tu cita es pronto, necesitamos recibir tu depósito antes de las ${deadline.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})} del ${deadline.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}. De lo contrario, el lugar quedará disponible para otras clientas.`
+      :`⏰ Since your appointment is coming up soon, we need your deposit by ${deadline.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})} on ${deadline.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}. Otherwise the spot will be released.`};
+  }
+}
+
+function buildTimeSlots(openTime, closeTime, selectedDate) {
+  const sel = document.getElementById('bk-time');
+  if(!sel) return;
+  const parseTime = t => { const [h,m] = t.split(':').map(Number); return h * 60 + (m||0); };
+  const formatSlot = mins => {
+    const h = Math.floor(mins/60);
+    const m = mins % 60;
+    const period = h < 12 ? 'AM' : 'PM';
+    const dh = h > 12 ? h-12 : h === 0 ? 12 : h;
+    return `${dh}:${String(m).padStart(2,'0')} ${period}`;
+  };
+  const start = parseTime(openTime);
+  const end = parseTime(closeTime);
+  // If today, filter out past times (add 15min buffer)
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const todayStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  const isToday = selectedDate === todayStr;
+  const nowMins = isToday ? now.getHours()*60 + now.getMinutes() + 15 : 0;
+  sel.innerHTML = '';
+  let addedAny = false;
+  for(let t = start; t <= end; t += 15) {
+    if(isToday && t <= nowMins) continue;
+    const opt = document.createElement('option');
+    opt.value = formatSlot(t);
+    opt.textContent = formatSlot(t);
+    sel.appendChild(opt);
+    addedAny = true;
+  }
+  if(!addedAny) {
+    // No slots available today — suggest tomorrow
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate()+1);
+    const tomStr = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth()+1)}-${pad(tomorrow.getDate())}`;
+    document.getElementById('bk-date').value = tomStr;
+    buildTimeSlots(openTime, closeTime, tomStr);
+  }
+}
+
+async function loadBookingData(){
+  try{
+    const[locs,svcs,svc_locs,settingsData]=await Promise.all([
+      sbFetch('locations','?order=sort_order'),
+      sbFetch('services','?order=name'),
+      sbFetch('service_locations',''),
+      sbFetch('settings','?select=key,value')
+    ]);
+    settings={};settingsData.forEach(s=>settings[s.key]=s.value);
+    if(LOCATION_ID){loc=locs.find(l=>l.id===LOCATION_ID);}
+    else{loc=locs.find(l=>l.status==='active'&&l.booking_live);}
+    if(!loc){document.getElementById('loading-msg').innerHTML='<div style="color:#a0443a;">Reservas no disponibles en este momento.</div>';return;}
+    LOCATION_ID=loc.id;
+    document.getElementById('header-biz').textContent=loc.name||settings.business_name||'Salón';
+    document.title=`Reservar — ${loc.name||settings.business_name||'Salón'}`;
+    applyLocationColors(loc.primary_color||null,loc.secondary_color||null);
+    const logoImg=document.getElementById('logo-img');
+    const logoDef=document.getElementById('logo-default');
+    const logoUrl=loc.logo||loc.logo_url||null;
+    if(logoUrl){logoImg.src=logoUrl;logoImg.style.display='block';logoDef.style.display='none';}
+    // Only show bookable_online services (new feature), fallback to all if column missing
+    const locSvcIds=svc_locs.filter(sl=>sl.location_id===LOCATION_ID&&sl.available&&(sl.bookable_online===true||sl.bookable_online===undefined||sl.bookable_online===null)).map(sl=>sl.service_id);
+    services=svcs.filter(s=>s.active&&(locSvcIds.length===0||locSvcIds.includes(s.id)));
+    const now=new Date();
+    const pad=n=>String(n).padStart(2,'0');
+    const todayStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+    // Max date: 30 days from today
+    const maxDate=new Date(now);maxDate.setDate(maxDate.getDate()+30);
+    const maxStr=`${maxDate.getFullYear()}-${pad(maxDate.getMonth()+1)}-${pad(maxDate.getDate())}`;
+    const dateEl=document.getElementById('bk-date');
+    dateEl.min=todayStr;
+    dateEl.max=maxStr;
+    dateEl.value=todayStr;
+    dateEl.addEventListener('change',()=>buildTimeSlots(loc.opening_time||'09:00',loc.closing_time||'18:30',document.getElementById('bk-date').value));
+    // Build time slots from location hours (filter past times if today)
+    buildTimeSlots(loc.opening_time||'09:00', loc.closing_time||'18:30', todayStr);
+    document.getElementById('loading-msg').style.display='none';
+    document.getElementById('booking-form').style.display='block';
+    applyTranslations();renderServices();
+  }catch(e){
+    document.getElementById('loading-msg').innerHTML='<div style="color:#a0443a;">No se pudo cargar. Por favor intenta más tarde.</div>';
+    console.error(e);
+  }
+}
+
+// BUG FIX: phone first — check registration, auto-fill name
+async function checkPhoneRegistration(phone){
+  const el=document.getElementById('phone-status');
+  const nameInput=document.getElementById('bk-name');
+  const cleaned=phone.replace(/\D/g,'');
+  if(cleaned.length<8){el.style.display='none';isRegisteredClient=false;renderServices();return;}
+  try{
+    let client=null;
+    const byPhone=await sbFetch('clients',`?phone=eq.${encodeURIComponent(phone)}&limit=1`);
+    if(byPhone&&byPhone.length)client=byPhone[0];
+    if(!client&&cleaned.length>=10){
+      const alt=await sbFetch('clients',`?phone=ilike.*${encodeURIComponent(cleaned.slice(-10))}&limit=1`);
+      if(alt&&alt.length)client=alt[0];
+    }
+    if(client){
+      isRegisteredClient=true;
+      // BUG FIX: always overwrite name field aggressively when phone matches
+      nameInput.value=client.name;
+      nameInput.style.background='var(--pks)';
+      el.style.display='block';
+      el.style.cssText='display:block;font-size:11px;margin-top:5px;padding:7px 14px;border-radius:999px;background:#f0fdf4;border:0.5px solid #bbf7d0;color:#166534;';
+      el.textContent=t('registered');
+    } else {
+      isRegisteredClient=false;
+      nameInput.style.background='';
+      el.style.display='block';
+      el.style.cssText='display:block;font-size:11px;margin-top:5px;padding:7px 14px;border-radius:999px;background:#fff5f4;border:0.5px solid var(--pkl);color:#a0443a;';
+      el.textContent=t('not_registered');
+    }
+    renderServices();
+  }catch(e){el.style.display='none';}
+}
+
+function renderServices(){
+  const list=document.getElementById('svc-list');
+  if(!services.length){list.innerHTML='<div style="color:var(--txt3);font-size:12px;padding:10px 0;text-align:center;">No hay servicios disponibles</div>';return;}
+  list.innerHTML=services.map(s=>{
+    const isSelected=selectedServices.includes(s.id);
+    let price=parseFloat(s.price||0);
+    let priceLabel='';
+    if(isRegisteredClient&&s.price_con_tarjeta!=null){price=parseFloat(s.price_con_tarjeta);priceLabel='<div class="svc-price-label">✓ Precio con tarjeta</div>';}
+    else if(!isRegisteredClient&&s.price_sin_tarjeta!=null){price=parseFloat(s.price_sin_tarjeta);}
+    const dur=s.duration_min?`<div class="svc-dur">${s.duration_min} min</div>`:'';
+    return`<div class="svc-item${isSelected?' selected':''}" onclick="toggleSvc('${s.id}',this)">
+      <div class="svc-check"></div>
+      <div class="svc-info"><div class="svc-name">${s.name}</div>${dur}${priceLabel}</div>
+      <div class="svc-price">${settings.currency_symbol||'$'}${price.toFixed(0)}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSvc(id,el){
+  if(selectedServices.includes(id)){selectedServices=selectedServices.filter(x=>x!==id);el.classList.remove('selected');}
+  else{selectedServices.push(id);el.classList.add('selected');}
+  updateDepositInfo();
+}
+
+function updateDepositInfo(){
+  const selected=services.filter(s=>selectedServices.includes(s.id));
+  const deps=selected.filter(s=>s.deposit_type&&s.deposit_type!=='none');
+  const depSection=document.getElementById('deposit-section');
+  if(!deps.length){depSection.style.display='none';return;}
+  let totalDep=0;
+  deps.forEach(s=>{
+    if(s.deposit_type==='fixed')totalDep+=parseFloat(s.deposit_amount||0);
+    else if(s.deposit_type==='percentage')totalDep+=parseFloat(s.price||0)*parseFloat(s.deposit_amount||0)/100;
+  });
+  document.getElementById('deposit-amount-text').textContent=`${settings.currency_symbol||'MXN$'}${totalDep.toFixed(2)}`;
+  // Build payment methods list from settings
+  const clabe=settings.clabe||null;
+  const mpLink=settings.mercadopago_link||null;
+  let methodsHtml='';
+  if(mpLink){methodsHtml+=`<div class="deposit-method"><div class="deposit-method-icon">💳</div><div class="deposit-method-body"><div class="deposit-method-title">Pago en línea (Mercado Pago)</div>Paga con tarjeta de crédito, débito o saldo de Mercado Pago — rápido y seguro. <a href="${mpLink}" target="_blank" style="color:#7a5c00;font-weight:500;">Pagar aquí →</a></div></div>`;}
+  if(clabe){methodsHtml+=`<div class="deposit-method"><div class="deposit-method-icon">🏦</div><div class="deposit-method-body"><div class="deposit-method-title">Transferencia / SPEI</div>CLABE: <strong>${clabe}</strong><br>Envíanos tu comprobante por WhatsApp una vez que hayas transferido.</div></div>`;}
+  methodsHtml+=`<div class="deposit-method"><div class="deposit-method-icon">💵</div><div class="deposit-method-body"><div class="deposit-method-title">Efectivo o tarjeta en el salón</div>Visítanos antes de tu cita para pagar tu depósito en persona. ¡Escríbenos por WhatsApp para coordinar el momento!</div></div>`;
+  document.getElementById('deposit-methods-list').innerHTML=methodsHtml;
+  depSection.style.display='block';
+}
+
+async function submitBooking(){
+  const phone=document.getElementById('bk-phone').value.trim();
+  const name=document.getElementById('bk-name').value.trim();
+  const date=document.getElementById('bk-date').value;
+  const time=document.getElementById('bk-time').value;
+  const notes=document.getElementById('bk-notes').value.trim();
+  const err=document.getElementById('form-err');
+  err.style.display='none';
+  if(!phone){err.textContent=t('err_phone');err.style.display='block';return;}
+  if(!name){err.textContent=t('err_name');err.style.display='block';return;}
+  if(!selectedServices.length){err.textContent=t('err_svc');err.style.display='block';return;}
+  if(!date){err.textContent=t('err_date');err.style.display='block';return;}
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=true;btn.textContent=lang==='es'?'Enviando...':'Sending...';
+  const selected=services.filter(s=>selectedServices.includes(s.id));
+  const totalDep=selected.reduce((sum,s)=>{
+    if(s.deposit_type==='fixed')return sum+parseFloat(s.deposit_amount||0);
+    if(s.deposit_type==='percentage')return sum+parseFloat(s.price||0)*parseFloat(s.deposit_amount||0)/100;
+    return sum;
+  },0);
+  try{
+    // Phone-first client lookup - prevents duplicates
+    let clientId=null;
+    if(phone){
+      // Try exact phone match
+      const byPhone=await sbFetch('clients',`?phone=eq.${encodeURIComponent(phone)}&limit=1`);
+      if(byPhone&&byPhone.length)clientId=byPhone[0].id;
+      // Try last 10 digits match (handles country code variations)
+      if(!clientId){
+        const cleaned=phone.replace(/\D/g,'').slice(-10);
+        const byPhone2=await sbFetch('clients',`?phone=ilike.*${encodeURIComponent(cleaned)}&limit=1`);
+        if(byPhone2&&byPhone2.length)clientId=byPhone2[0].id;
+      }
+    }
+    if(!clientId&&name){
+      const byName=await sbFetch('clients',`?name=ilike.${encodeURIComponent(name)}&limit=1`);
+      if(byName&&byName.length&&!byName[0].phone)clientId=byName[0].id;
+    }
+    if(!clientId){
+      const[nc]=await sbPost('clients',{name,phone:phone||null});
+      clientId=nc?.id||null;
+    }
+    const[appt]=await sbPost('appointments',{
+      client_id:clientId,client_name:name,client_phone:phone,
+      location_id:LOCATION_ID,date,time,notes:notes||null,
+      status:totalDep>0?'deposit_pending':'confirmed',
+      deposit_required:totalDep,deposit_paid:0
+    });
+    for(const s of selected){
+      await sbPost('appointment_services',{appointment_id:appt.id,service_id:s.id,service_name:s.name,price:s.price});
+    }
+    // Build admin WhatsApp notification message (pre-written, admin just taps Send)
+    const locName=loc.name||settings.business_name||'el salón';
+    const svcNames=selected.map(s=>s.name).join(', ');
+    const adminPhone=((loc.whatsapp||settings.whatsapp_admin||'')).replace(/\D/g,'');
+    if(adminPhone){
+      const adminMsg=totalDep>0
+        ?`🌸 *Nueva solicitud de cita*\n\n👤 Cliente: ${name}\n📱 WhatsApp: ${phone}\n📅 Fecha: ${date} a las ${time}\n✂️ Servicios: ${svcNames}\n💰 Depósito requerido: $${totalDep.toFixed(0)} MXN\n\n_Esta cita está pendiente de depósito. Por favor contacta a la clienta para coordinar el pago._`
+        :`🌸 *Nueva cita confirmada*\n\n👤 Cliente: ${name}\n📱 WhatsApp: ${phone}\n📅 Fecha: ${date} a las ${time}\n✂️ Servicios: ${svcNames}\n\n_Cita sin depósito requerido — confirmada automáticamente._`;
+      // Store admin message for later — auto-open WhatsApp for admin would be intrusive
+      // Admin message is pre-written and visible in the appointments section
+      window._adminNotifMsg=encodeURIComponent(adminMsg);
+      window._adminNotifPhone=adminPhone;
+    }
+    showConfirmation(name,phone,date,time,selected,totalDep,notes);
+  }catch(e){
+    err.textContent='Algo salió mal. Por favor intenta de nuevo.';err.style.display='block';
+    btn.disabled=false;btn.textContent=t('submit');
+    console.error(e);
+  }
+}
+
+function showConfirmation(name,phone,date,time,svcs,dep,notes){
+  document.getElementById('booking-form').style.display='none';
+  const svcNames=svcs.map(s=>s.name).join(', ');
+  const locName=loc.name||settings.business_name||'el salón';
+  const businessPhone=((loc.whatsapp||settings.whatsapp_admin||'')).replace(/\D/g,'');
+  const clabe=settings.clabe||null;
+  const mpLink=settings.mercadopago_link||null;
+  if(dep>0){
+    // Deposit required — show pending screen
+    document.getElementById('pending-view').style.display='block';
+    // Calculate deadline text
+    const dl=calcDeadline(date,time);
+    document.getElementById('pending-warning-text').textContent=dl.text;
+    // Show payment methods on pending screen
+    const pendingPMEl=document.getElementById('pending-payment-methods');
+    if(pendingPMEl){
+      let pmHtml='';
+      if(mpLink){pmHtml+=`<div style="display:flex;align-items:flex-start;gap:10px;background:#fff8e6;border-radius:10px;padding:10px 12px;"><div style="font-size:16px;flex-shrink:0;">💳</div><div style="font-size:12px;color:#7a5c00;"><div style="font-weight:500;margin-bottom:2px;">Mercado Pago</div><a href="${mpLink}" target="_blank" style="color:#7a5c00;font-weight:500;text-decoration:underline;">Pagar en línea aquí →</a></div></div>`;}
+      if(clabe){pmHtml+=`<div style="display:flex;align-items:flex-start;gap:10px;background:#fff8e6;border-radius:10px;padding:10px 12px;"><div style="font-size:16px;flex-shrink:0;">🏦</div><div style="font-size:12px;color:#7a5c00;"><div style="font-weight:500;margin-bottom:2px;">Transferencia / SPEI</div>CLABE: <strong>${clabe}</strong></div></div>`;}
+      pmHtml+=`<div style="display:flex;align-items:flex-start;gap:10px;background:#fff8e6;border-radius:10px;padding:10px 12px;"><div style="font-size:16px;flex-shrink:0;">💵</div><div style="font-size:12px;color:#7a5c00;"><div style="font-weight:500;margin-bottom:2px;">Efectivo o tarjeta</div>Visítanos antes de tu cita para pagar en persona.</div></div>`;
+      pendingPMEl.innerHTML=pmHtml;
+    }
+    // Build deposit WhatsApp message
+    let depositMsg=`Hola! 🌸 Acabo de reservar mi cita en ${locName}.\n\n👤 Nombre: ${name}\n📅 Fecha: ${date} a las ${time}\n✂️ Servicios: ${svcNames}\n💰 Depósito: $${dep.toFixed(0)} MXN\n\nLes envío mi comprobante de depósito 👇\n\n${t('cancel_reminder')}`;
+    document.getElementById('wa-deposit-btn').onclick=()=>{
+      if(businessPhone)window.open(`https://wa.me/${businessPhone}?text=${encodeURIComponent(depositMsg)}`);
+    };
+  } else {
+    // No deposit — show confirmed screen
+    document.getElementById('success-view').style.display='block';
+    const contactMsg=`Hola! 🌸 Tengo una cita agendada en ${locName} el ${date} a las ${time} para: ${svcNames}. Me gustaría confirmar algunos detalles.`;
+    document.getElementById('wa-salon-btn').onclick=()=>{
+      if(businessPhone)window.open(`https://wa.me/${businessPhone}?text=${encodeURIComponent(contactMsg)}`);
+    };
+  }
+}
+
+function openPolicy(id){document.getElementById(id).classList.add('open');}
+function closePolicy(id){document.getElementById(id).classList.remove('open');}
+// Close on backdrop click
+document.addEventListener('click',e=>{
+  ['privacy-modal','terms-modal'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&e.target===el)el.classList.remove('open');
+  });
+});
+
+window.addEventListener('load',()=>{applyTranslations();loadBookingData();});
+</script>
+
+<!-- PRIVACY POLICY MODAL -->
+<div class="policy-overlay" id="privacy-modal">
+  <div class="policy-sheet">
+    <div class="policy-handle"></div>
+    <div class="policy-title" id="t-privacy-title">Aviso de Privacidad</div>
+    <div class="policy-subtitle" id="t-privacy-sub">Privacy Notice · De conformidad con la LFPDPPP</div>
+    <div class="policy-rule"></div>
+    <div id="privacy-content-es">
+      <div class="policy-h">Responsable del tratamiento de datos</div>
+      <div class="policy-p">El salón, en adelante "el Responsable", con domicilio en las ubicaciones donde opera, y contacto en <strong>[EMAIL DE CONTACTO]</strong>, es responsable del tratamiento de sus datos personales.</div>
+      <div class="policy-h">Datos que recopilamos</div>
+      <div class="policy-p">Al reservar una cita recopilamos: nombre completo y número de teléfono / WhatsApp. Opcionalmente: notas sobre preferencias o alergias que usted nos proporcione voluntariamente.</div>
+      <div class="policy-h">Finalidad del tratamiento</div>
+      <div class="policy-p">Sus datos se utilizan únicamente para: confirmar y gestionar su cita, contactarle por WhatsApp en relación a su cita, y enviarle información sobre el estado de su reserva o depósito.</div>
+      <div class="policy-h">Transferencia de datos</div>
+      <div class="policy-p">Sus datos personales NO se venden, ceden ni transfieren a terceros, salvo por obligación legal.</div>
+      <div class="policy-h">Derechos ARCO</div>
+      <div class="policy-p">Usted tiene derecho a Acceder, Rectificar, Cancelar u Oponerse al tratamiento de sus datos (derechos ARCO). Para ejercerlos, escríbanos a <strong>[EMAIL DE CONTACTO]</strong>.</div>
+      <div class="policy-h">Cambios a este aviso</div>
+      <div class="policy-p">Cualquier modificación a este Aviso de Privacidad será notificada a través de nuestra página de reservas.</div>
+    </div>
+    <div id="privacy-content-en" style="display:none;">
+      <div class="policy-h">Data controller</div>
+      <div class="policy-p">The salon, hereinafter "the Controller", operating at its salon locations, contactable at <strong>[EMAIL DE CONTACTO]</strong>, is responsible for the processing of your personal data.</div>
+      <div class="policy-h">Data we collect</div>
+      <div class="policy-p">When booking an appointment we collect: full name and phone number / WhatsApp. Optionally: notes about preferences or allergies that you voluntarily provide.</div>
+      <div class="policy-h">Purpose of processing</div>
+      <div class="policy-p">Your data is used solely to: confirm and manage your appointment, contact you via WhatsApp regarding your appointment, and inform you about the status of your booking or deposit.</div>
+      <div class="policy-h">Data transfers</div>
+      <div class="policy-p">Your personal data is NOT sold, shared or transferred to third parties, except where required by law.</div>
+      <div class="policy-h">Your rights</div>
+      <div class="policy-p">You have the right to Access, Rectify, Cancel or Object to the processing of your data. To exercise these rights, write to us at <strong>[EMAIL DE CONTACTO]</strong>.</div>
+      <div class="policy-h">Changes to this notice</div>
+      <div class="policy-p">Any changes to this Privacy Notice will be communicated through our booking page.</div>
+    </div>
+    <button class="policy-close" onclick="closePolicy('privacy-modal')" id="t-privacy-close">Cerrar / Close</button>
+  </div>
+</div>
+
+<!-- TERMS & CONDITIONS MODAL -->
+<div class="policy-overlay" id="terms-modal">
+  <div class="policy-sheet">
+    <div class="policy-handle"></div>
+    <div class="policy-title" id="t-terms-title">Términos y Condiciones</div>
+    <div class="policy-subtitle" id="t-terms-sub">Terms & Conditions</div>
+    <div class="policy-rule"></div>
+    <div id="terms-content-es">
+      <div class="policy-h">Reservas y confirmación</div>
+      <div class="policy-p">Al agendar una cita, su lugar queda reservado de manera tentativa. La confirmación definitiva se realiza una vez recibido el depósito correspondiente (cuando aplique) o al ser confirmada por el salón.</div>
+      <div class="policy-h">Política de cancelación</div>
+      <div class="policy-p"><strong>Cancelación con más de 24 horas de anticipación:</strong> El depósito se acredita en su perfil como saldo a favor para su próxima visita.</div>
+      <div class="policy-p"><strong>Cancelación con menos de 24 horas de anticipación:</strong> El depósito se retiene como cargo por cancelación tardía, ya que el lugar no puede ser ocupado por otra clienta con tan poco tiempo.</div>
+      <div class="policy-p"><strong>Cancelación por parte del salón:</strong> En caso de que el salón deba cancelar por cualquier motivo, el depósito se acredita íntegramente como saldo a favor, sin excepción.</div>
+      <div class="policy-h">Crédito a favor</div>
+      <div class="policy-p">El saldo acreditado en su perfil puede aplicarse como forma de pago en cualquier visita futura. No tiene fecha de vencimiento y puede usarse en cualquiera de nuestras ubicaciones.</div>
+      <div class="policy-h">No presentación (No-show)</div>
+      <div class="policy-p">Si no se presenta a su cita sin previo aviso, el depósito se retiene. Dos o más no-shows generan una alerta en su perfil. El salón se reserva el derecho de solicitar depósito obligatorio en futuras reservas.</div>
+      <div class="policy-h">Modificaciones</div>
+      <div class="policy-p">El salón se reserva el derecho de modificar estos términos en cualquier momento. Los cambios aplican a reservas realizadas después de la fecha de modificación.</div>
+    </div>
+    <div id="terms-content-en" style="display:none;">
+      <div class="policy-h">Bookings & confirmation</div>
+      <div class="policy-p">When you book an appointment, your spot is tentatively held. Final confirmation happens once the deposit is received (where applicable) or when confirmed by the salon.</div>
+      <div class="policy-h">Cancellation policy</div>
+      <div class="policy-p"><strong>Cancellation more than 24 hours in advance:</strong> Your deposit is credited to your profile as a balance for your next visit.</div>
+      <div class="policy-p"><strong>Cancellation less than 24 hours in advance:</strong> The deposit is retained as a late cancellation fee, as the slot cannot be filled with such short notice.</div>
+      <div class="policy-p"><strong>Salon-initiated cancellation:</strong> If the salon must cancel for any reason, the full deposit is credited to your profile without exception.</div>
+      <div class="policy-h">Credit balance</div>
+      <div class="policy-p">Credit on your profile can be used as payment on any future visit. It has no expiry date and can be used at any of our locations.</div>
+      <div class="policy-h">No-show</div>
+      <div class="policy-p">If you don't show up without prior notice, the deposit is retained. Two or more no-shows generate an alert on your profile. The salon reserves the right to require a mandatory deposit on future bookings.</div>
+      <div class="policy-h">Modifications</div>
+      <div class="policy-p">The salon reserves the right to modify these terms at any time. Changes apply to bookings made after the modification date.</div>
+    </div>
+    <button class="policy-close" onclick="closePolicy('terms-modal')" id="t-terms-close">Cerrar / Close</button>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Tarjeta de Regalo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:#0a0806;}
+body{font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0;}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:#0a0806;display:flex;align-items:center;justify-content:center;z-index:100;transition:opacity .4s;}
+#loading.hidden{opacity:0;pointer-events:none;}
+.loading-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#C4857A;margin:0 3px;animation:bounce 1.2s infinite;}
+.loading-dot:nth-child(2){animation-delay:.2s;}
+.loading-dot:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-6px);}}
+
+/* CARD WRAPPER */
+#card-wrap{width:100%;max-width:480px;min-height:100vh;display:flex;flex-direction:column;padding:0 0 48px;}
+
+/* THE CARD */
+.gc-card{width:100%;aspect-ratio:1.6/1;position:relative;overflow:hidden;flex-shrink:0;}
+.gc-card-inner{position:absolute;inset:0;padding:28px 32px;display:flex;flex-direction:column;justify-content:space-between;}
+
+/* TEMPLATE: DORADO */
+.tpl-gold{background:#fdfaf4;}
+.tpl-gold .gc-bg{position:absolute;inset:0;}
+.tpl-gold .loc-name{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:#6b4f10;}
+.tpl-gold .gc-tag{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:#b8922a;}
+.tpl-gold .amount{font-family:'Cormorant Garamond',serif;font-size:36px;color:#8a6a1a;}
+.tpl-gold .msg{font-size:12px;font-style:italic;color:#9a7e3a;line-height:1.6;}
+.tpl-gold .code{font-family:monospace;font-size:11px;letter-spacing:0.18em;color:#c9a84c;opacity:0.7;}
+.tpl-gold .exp{font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:#c9a84c;opacity:0.45;}
+.tpl-gold .divider{width:50px;height:0.5px;background:#c9a84c;opacity:0.5;margin:8px auto;}
+.tpl-gold .border-outer{position:absolute;inset:8px;border-radius:12px;border:0.5px solid #c9a84c;opacity:0.5;pointer-events:none;}
+.tpl-gold .border-inner{position:absolute;inset:14px;border-radius:8px;border:0.3px solid #c9a84c;opacity:0.3;pointer-events:none;}
+
+/* TEMPLATE: TERRACOTA */
+.tpl-terra{background:#C4857A;}
+.tpl-terra .loc-name{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:#fff;}
+.tpl-terra .gc-tag{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.5);}
+.tpl-terra .amount{font-family:'Cormorant Garamond',serif;font-size:36px;color:#fff;}
+.tpl-terra .msg{font-size:12px;font-style:italic;color:rgba(255,255,255,0.75);line-height:1.6;}
+.tpl-terra .code{font-family:monospace;font-size:11px;letter-spacing:0.18em;color:rgba(255,255,255,0.35);}
+.tpl-terra .exp{font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.25);}
+.tpl-terra .top-line{position:absolute;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,0.15);}
+.tpl-terra .bot-line{position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(42,35,32,0.12);}
+
+/* TEMPLATE: CUSTOM */
+.tpl-custom{background:#1a1a1a;}
+.tpl-custom .gc-bg-img{position:absolute;inset:0;background-size:cover;background-position:center;}
+.tpl-custom .gc-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.35);}
+.tpl-custom.light-text .gc-overlay{background:rgba(255,255,255,0.25);}
+.tpl-custom .loc-name{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;}
+.tpl-custom.dark-text .loc-name{color:#2a2320;}
+.tpl-custom.light-text .loc-name{color:#fff;}
+.tpl-custom .gc-tag{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;}
+.tpl-custom.dark-text .gc-tag{color:rgba(42,35,32,0.6);}
+.tpl-custom.light-text .gc-tag{color:rgba(255,255,255,0.6);}
+.tpl-custom .amount{font-family:'Cormorant Garamond',serif;font-size:36px;}
+.tpl-custom.dark-text .amount{color:#2a2320;}
+.tpl-custom.light-text .amount{color:#fff;}
+.tpl-custom .msg{font-size:12px;font-style:italic;line-height:1.6;}
+.tpl-custom.dark-text .msg{color:rgba(42,35,32,0.75);}
+.tpl-custom.light-text .msg{color:rgba(255,255,255,0.8);}
+.tpl-custom .code{font-family:monospace;font-size:11px;letter-spacing:0.18em;}
+.tpl-custom.dark-text .code{color:rgba(42,35,32,0.4);}
+.tpl-custom.light-text .code{color:rgba(255,255,255,0.4);}
+.tpl-custom .exp{font-size:9px;letter-spacing:0.1em;text-transform:uppercase;}
+.tpl-custom.dark-text .exp{color:rgba(42,35,32,0.3);}
+.tpl-custom.light-text .exp{color:rgba(255,255,255,0.3);}
+
+/* LOGO */
+.logo-wrap{width:36px;height:36px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-wrap img{width:100%;height:100%;object-fit:cover;}
+.logo-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px;}
+
+/* HEADER ROW */
+.gc-header{display:flex;align-items:center;gap:10px;position:relative;z-index:1;}
+.gc-header-text{}
+
+/* MIDDLE */
+.gc-middle{position:relative;z-index:1;text-align:center;}
+
+/* FOOTER */
+.gc-footer{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1;}
+
+/* BELOW CARD */
+.gc-body{padding:32px 28px;flex:1;display:flex;flex-direction:column;gap:24px;}
+
+.to-label{font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:6px;}
+.to-name{font-family:'Cormorant Garamond',serif;font-size:28px;color:rgba(255,255,255,0.9);line-height:1.2;}
+
+.personal-msg{font-size:14px;color:rgba(255,255,255,0.6);line-height:1.8;font-style:italic;}
+
+.divider-line{height:0.5px;background:rgba(255,255,255,0.08);}
+
+.redeem-box{background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px 20px;}
+.redeem-title{font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:8px;}
+.redeem-msg{font-size:13px;color:rgba(255,255,255,0.55);line-height:1.7;}
+
+.code-box{background:rgba(255,255,255,0.04);border:0.5px solid rgba(196,133,122,0.3);border-radius:14px;padding:18px 20px;text-align:center;}
+.code-label{font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:rgba(196,133,122,0.6);margin-bottom:8px;}
+.code-value{font-family:monospace;font-size:22px;letter-spacing:0.2em;color:#C4857A;word-break:break-all;}
+.code-hint{font-size:11px;color:rgba(255,255,255,0.25);margin-top:8px;}
+
+.error-box{text-align:center;padding:48px 24px;color:rgba(255,255,255,0.4);font-size:14px;line-height:1.7;}
+
+@media print{
+  body{background:#fff;}
+  #card-wrap{max-width:100%;}
+  .gc-body{padding:24px;}
+  .to-name,.personal-msg{color:#2a2320;}
+  .redeem-box,.code-box{border-color:#ecddd9;}
+  .redeem-title,.code-label{color:#7a6e6b;}
+  .redeem-msg{color:#2a2320;}
+  .code-value{color:#C4857A;}
+  .code-hint,.to-label{color:#b0a6a2;}
+  .divider-line{background:#ecddd9;}
+}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span>
+</div>
+
+<div id="card-wrap" style="display:none;">
+  <div class="gc-card" id="gc-card">
+    <!-- Populated by JS -->
+  </div>
+  <div class="gc-body" id="gc-body">
+    <!-- Populated by JS -->
+  </div>
+</div>
+
+<script>
+const SB_URL='https://tkthdppxhblhqjrpgryj.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRrdGhkcHB4aGJsaHFqcnBncnlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1MzYxNTIsImV4cCI6MjA5NzExMjE1Mn0.1eXZ44McaEEx4-Jpx36uGr4EoPGeXEdD8QkAavE88yo';
+
+async function sbFetch(table,query=''){
+  const r=await fetch(`${SB_URL}/rest/v1/${table}${query}`,{
+    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}
+  });
+  return r.json();
+}
+
+const fmt=n=>'MXN$'+parseFloat(n||0).toFixed(2);
+
+async function loadCard(){
+  const params=new URLSearchParams(window.location.search);
+  const code=params.get('code');
+  if(!code){showError('Código de tarjeta no encontrado.');return;}
+
+  try{
+    const[gcs,settings]=await Promise.all([
+      sbFetch('gift_cards',`?code=eq.${encodeURIComponent(code.toUpperCase())}&limit=1`),
+      sbFetch('settings','?select=key,value')
+    ]);
+    const S={};settings.forEach(s=>S[s.key]=s.value);
+    const gc=gcs&&gcs.length?gcs[0]:null;
+    if(!gc){showError('Esta tarjeta no existe o el código es incorrecto.');return;}
+
+    // Get location
+    let loc={};
+    if(gc.location_id){
+      const locs=await sbFetch('locations',`?id=eq.${gc.location_id}&limit=1`);
+      if(locs&&locs.length)loc=locs[0];
+    }
+
+    const locName=loc.name||S.business_name||'El Secado';
+    const logoUrl=loc.logo||null;
+    const template=gc.card_template||'terra';
+    const textMode=gc.card_text_mode||'light';
+    const bgImage=gc.card_bg_image||null;
+    const recipientName=gc.recipient_name||'';
+    const personalMsg=gc.personal_message||'';
+    const redeemMsg=S.giftcard_redeem_message||'Para canjear tu tarjeta, preséntate en el salón y menciona tu código al momento del pago. ¡Te esperamos con mucho cariño! 🌸';
+    const amount=parseFloat(gc.original_amount||0);
+    const balance=parseFloat(gc.current_balance||0);
+    const expiry=gc.expiry_date||null;
+    const occasion=gc.occasion||'';
+
+    renderCard(template,textMode,bgImage,locName,logoUrl,loc.primary_color||'#C4857A',occasion,amount,balance,code.toUpperCase(),expiry,recipientName,personalMsg,redeemMsg);
+
+  }catch(e){
+    showError('No se pudo cargar la tarjeta. Por favor intenta de nuevo.');
+    console.error(e);
+  }
+}
+
+function renderCard(template,textMode,bgImage,locName,logoUrl,primaryColor,occasion,amount,balance,code,expiry,recipientName,personalMsg,redeemMsg){
+  const cardEl=document.getElementById('gc-card');
+  const bodyEl=document.getElementById('gc-body');
+
+  // Logo HTML
+  const logoHtml=logoUrl
+    ?`<div class="logo-wrap" style="${template==='gold'?'background:#fff8e8;border:1px solid #e8d8a0;':template==='terra'?'background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.4);':'background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.3);'}"><img src="${logoUrl}" onerror="this.parentElement.innerHTML='<div class=logo-placeholder style=color:${primaryColor}>S</div>'"/></div>`
+    :`<div class="logo-wrap" style="${template==='gold'?'background:#fff8e8;border:1px solid #e8d8a0;':template==='terra'?'background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.4);':'background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);'}"><div class="logo-placeholder" style="color:${template==='gold'?primaryColor:'#fff'}">${locName.charAt(0)}</div></div>`;
+
+  const tagText=occasion?occasion+' · Tarjeta de regalo':'Tarjeta de regalo';
+  const expiryText=expiry?`Válida hasta ${expiry}`:'';
+
+  if(template==='gold'){
+    cardEl.className='gc-card tpl-gold';
+    cardEl.innerHTML=`
+      <div class="border-outer"></div>
+      <div class="border-inner"></div>
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice">
+        <circle cx="460" cy="0" r="100" fill="#c9a84c" opacity="0.06"/>
+        <circle cx="20" cy="300" r="80" fill="#c9a84c" opacity="0.04"/>
+        <line x1="240" y1="0" x2="240" y2="8" stroke="#c9a84c" stroke-width="0.5" opacity="0.4"/>
+        <circle cx="240" cy="4" r="2" fill="#c9a84c" opacity="0.4"/>
+      </svg>
+      <div class="gc-card-inner">
+        <div class="gc-header">
+          ${logoHtml}
+          <div class="gc-header-text">
+            <div class="gc-tag">${tagText}</div>
+            <div class="loc-name">${locName}</div>
+          </div>
+        </div>
+        <div class="gc-middle">
+          <div class="gc-tag" style="margin-bottom:4px;">Valor</div>
+          <div class="amount">${fmt(amount)}</div>
+          <div class="divider"></div>
+          <div class="msg">${personalMsg||'Un regalo con mucho cariño 🌸'}</div>
+        </div>
+        <div class="gc-footer">
+          <div class="code">${code}</div>
+          <div class="exp">${expiryText}</div>
+        </div>
+      </div>`;
+  } else if(template==='terra'){
+    cardEl.className='gc-card tpl-terra';
+    cardEl.style.background=primaryColor;
+    cardEl.innerHTML=`
+      <div class="top-line"></div>
+      <div class="bot-line"></div>
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice">
+        <circle cx="460" cy="0" r="180" fill="#fff" opacity="0.05"/>
+        <circle cx="0" cy="300" r="150" fill="#000" opacity="0.07"/>
+        <circle cx="240" cy="150" r="110" fill="none" stroke="#fff" stroke-width="0.5" opacity="0.07"/>
+      </svg>
+      <div class="gc-card-inner">
+        <div class="gc-header">
+          ${logoHtml}
+          <div class="gc-header-text">
+            <div class="gc-tag">${tagText}</div>
+            <div class="loc-name">${locName}</div>
+          </div>
+        </div>
+        <div style="position:relative;z-index:1;">
+          <div class="gc-tag" style="margin-bottom:4px;">Valor</div>
+          <div class="amount">${fmt(amount)}</div>
+          <div class="msg" style="margin-top:6px;">${personalMsg||'Porque te lo mereces todo 🌸'}</div>
+        </div>
+        <div class="gc-footer">
+          <div class="code">${code}</div>
+          <div class="exp">${expiryText}</div>
+        </div>
+      </div>`;
+  } else {
+    // Custom template
+    const isDark=textMode==='dark';
+    cardEl.className=`gc-card tpl-custom ${isDark?'dark-text':'light-text'}`;
+    cardEl.innerHTML=`
+      ${bgImage?`<div class="gc-bg-img" style="background-image:url('${bgImage}');"></div>`:'<div style="position:absolute;inset:0;background:#2a2320;"></div>'}
+      <div class="gc-overlay"></div>
+      <div class="gc-card-inner">
+        <div class="gc-header">
+          ${logoHtml}
+          <div class="gc-header-text">
+            <div class="gc-tag">${tagText}</div>
+            <div class="loc-name">${locName}</div>
+          </div>
+        </div>
+        <div style="position:relative;z-index:1;">
+          <div class="gc-tag" style="margin-bottom:4px;">Valor</div>
+          <div class="amount">${fmt(amount)}</div>
+          <div class="msg" style="margin-top:6px;">${personalMsg||'Un regalo especial para ti 🌸'}</div>
+        </div>
+        <div class="gc-footer">
+          <div class="code">${code}</div>
+          <div class="exp">${expiryText}</div>
+        </div>
+      </div>`;
+  }
+
+  // Body below card
+  let bodyHtml='';
+
+  if(recipientName){
+    bodyHtml+=`<div>
+      <div class="to-label">Para</div>
+      <div class="to-name">${recipientName}</div>
+    </div>
+    <div class="divider-line"></div>`;
+  }
+
+  if(personalMsg){
+    bodyHtml+=`<div class="personal-msg">"${personalMsg}"</div>
+    <div class="divider-line"></div>`;
+  }
+
+  if(balance<amount){
+    bodyHtml+=`<div style="text-align:center;">
+      <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:4px;">Saldo disponible</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:24px;color:#C4857A;">${fmt(balance)}</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.25);margin-top:4px;">de ${fmt(amount)} original</div>
+    </div>
+    <div class="divider-line"></div>`;
+  }
+
+  bodyHtml+=`<div class="code-box">
+    <div class="code-label">Tu código</div>
+    <div class="code-value">${code}</div>
+    <div class="code-hint">Muestra este código al momento del pago</div>
+  </div>`;
+
+  bodyHtml+=`<div class="redeem-box">
+    <div class="redeem-title">¿Cómo canjear?</div>
+    <div class="redeem-msg">${redeemMsg}</div>
+  </div>`;
+
+  if(!gc||!gc.active){
+    bodyHtml+=`<div style="text-align:center;font-size:12px;color:rgba(196,133,122,0.5);">Esta tarjeta ha sido utilizada en su totalidad.</div>`;
+  }
+
+  bodyEl.innerHTML=bodyHtml;
+
+  // Show everything
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('card-wrap').style.display='flex';
+
+  // Store gc reference for balance check
+  window._gc=gcs;
+}
+
+function showError(msg){
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('card-wrap').style.display='flex';
+  document.getElementById('gc-card').style.display='none';
+  document.getElementById('gc-body').innerHTML=`<div class="error-box"><div style="font-size:24px;margin-bottom:16px;">🌸</div>${msg}</div>`;
+}
+
+// Need gc in scope for renderCard - fix
+let gcs=null;
+const origRender=renderCard;
+window.loadCard=loadCard;
+
+loadCard();
+</script>
+</body>
+</html>

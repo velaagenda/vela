@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Recepción</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pk:#C4857A;--pkd:#a86d63;--pkl:#f0dbd8;--pks:#faf5f4;
+  --bg:#ffffff;--card:#fdf9f7;--border:#ecddd9;--border2:#ddd0cc;
+  --txt:#2a2320;--txt2:#7a6e6b;--txt3:#b0a6a2;
+  --espresso:#2a2320;
+  --rd:#c0392b;--rdl:#fde8e6;
+  --gn:#2d7a4f;--gnl:#d4f0e2;--gnbg:#f0fdf6;
+  --yw:#b07d1a;--ywl:#fef3c7;
+  --bl:#2563a8;--bll:#dbeafe;
+  --radius:14px;--radius-pill:999px;
+  --shadow:0 1px 3px rgba(42,35,32,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);font-size:13px;}
+
+/* ── PIN SCREEN ── */
+#pin-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:1000;flex-direction:column;gap:20px;}
+#pin-screen.dark-mode{background:var(--espresso);}
+#pin-screen.light-mode{background:var(--pks);}
+
+.lang-toggle{display:flex;gap:8px;}
+.lang-btn{padding:5px 14px;border-radius:var(--radius-pill);border:0.5px solid rgba(255,255,255,.25);background:transparent;cursor:pointer;font-size:11px;font-weight:400;color:rgba(255,255,255,.6);font-family:'DM Sans',sans-serif;}
+.lang-btn.active{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4);}
+.lang-btn-light{border-color:var(--border);color:var(--txt2);}
+.lang-btn-light.active{background:var(--pk);color:#fff;border-color:var(--pk);}
+
+#pin-card{border-radius:20px;padding:32px 28px;width:320px;text-align:center;}
+#pin-card.dark{background:rgba(255,255,255,.04);border:0.5px solid rgba(255,255,255,.1);}
+#pin-card.light{background:#fff;border:0.5px solid var(--border);box-shadow:var(--shadow);}
+
+.pin-logo{width:56px;height:56px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.pin-logo.dark-logo{background:rgba(196,133,122,.18);border:0.5px solid rgba(196,133,122,.4);}
+.pin-logo.light-logo{background:var(--pkl);border:0.5px solid var(--border);}
+.pin-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.pin-logo svg{width:24px;height:24px;stroke:var(--pk);fill:none;stroke-width:1.3;}
+
+#pin-biz-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;letter-spacing:0.03em;margin-bottom:3px;}
+#pin-biz-name.dark{color:rgba(255,255,255,.92);}
+#pin-biz-name.light{color:var(--txt);}
+#pin-sub{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:20px;}
+#pin-sub.dark{color:rgba(255,255,255,.35);}
+#pin-sub.light{color:var(--txt2);}
+
+#pin-display{display:flex;justify-content:center;gap:10px;margin-bottom:18px;}
+.pin-dot{width:10px;height:10px;border-radius:50%;transition:background .1s;}
+.pin-dot.dark-dot{background:rgba(255,255,255,.12);}
+.pin-dot.light-dot{background:var(--border);}
+.pin-dot.filled{background:var(--pk)!important;}
+
+#pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.pin-key{padding:14px;border-radius:12px;font-size:18px;font-weight:300;cursor:pointer;transition:all .1s;font-family:'DM Sans',sans-serif;}
+.pin-key.dark-key{background:rgba(255,255,255,.05);border:0.5px solid rgba(255,255,255,.1);color:rgba(255,255,255,.85);}
+.pin-key.light-key{background:var(--pks);border:0.5px solid var(--border);color:var(--txt);}
+.pin-key:active{transform:scale(.95);}
+.pin-key.enter{background:var(--pk)!important;border-color:var(--pk)!important;color:#fff!important;font-size:14px;}
+#pin-err{font-size:11px;min-height:16px;margin-top:10px;color:var(--rd);}
+
+/* ── APP ── */
+#app{display:none;min-height:100vh;flex-direction:column;}
+#app.show{display:flex;}
+
+/* TOPBAR */
+#topbar{height:58px;display:flex;align-items:center;padding:0 16px;gap:12px;transition:background .3s;}
+#topbar.dark-bar{background:var(--espresso);}
+#topbar.light-bar{background:var(--card);border-bottom:0.5px solid var(--border);}
+
+#topbar-logo{width:44px;height:44px;border-radius:50%;overflow:hidden;display:none;align-items:center;justify-content:center;flex-shrink:0;}
+#topbar-logo.dark-logo-bar{background:rgba(196,133,122,.18);border:0.5px solid rgba(196,133,122,.35);}
+#topbar-logo.light-logo-bar{background:var(--pkl);border:0.5px solid var(--border);}
+#topbar-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+#topbar-logo svg{width:20px;height:20px;stroke:var(--pk);fill:none;stroke-width:1.3;}
+#topbar-logo.show{display:flex;}
+
+#topbar-loc{flex:1;font-family:'Cormorant Garamond',serif;font-size:17px;letter-spacing:0.03em;}
+#topbar-loc.dark-text{color:rgba(255,255,255,.92);}
+#topbar-loc.light-text{color:var(--txt);}
+#topbar-user{font-size:10px;}
+#topbar-user.dark-text{color:rgba(255,255,255,.38);}
+#topbar-user.light-text{color:var(--txt2);}
+
+#lang-switch{display:flex;gap:4px;}
+.lang-top-btn{padding:3px 10px;border-radius:var(--radius-pill);font-size:10px;cursor:pointer;font-family:'DM Sans',sans-serif;border:0.5px solid transparent;}
+.lang-top-btn.dark-lang{border-color:rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.5);}
+.lang-top-btn.dark-lang.active{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3);}
+.lang-top-btn.light-lang{border-color:var(--border);background:transparent;color:var(--txt2);}
+.lang-top-btn.light-lang.active{background:var(--pk);color:#fff;border-color:var(--pk);}
+#logout-btn{background:none;border:none;cursor:pointer;padding:4px 8px;font-size:18px;line-height:1;}
+#logout-btn.dark-btn{color:rgba(255,255,255,.35);}
+#logout-btn.dark-btn:hover{color:rgba(255,255,255,.7);}
+#logout-btn.light-btn{color:var(--txt3);}
+#logout-btn.light-btn:hover{color:var(--txt);}
+
+/* NAV TABS */
+#nav-tabs{display:flex;background:var(--bg);border-bottom:0.5px solid var(--border);}
+.ntab{flex:1;padding:11px 6px;border:none;background:none;cursor:pointer;font-size:10px;font-weight:500;color:var(--txt2);border-bottom:2px solid transparent;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:4px;letter-spacing:0.05em;text-transform:uppercase;font-family:'DM Sans',sans-serif;position:relative;}
+.ntab.active{color:var(--pk);border-bottom-color:var(--pk);}
+.ntab svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;}
+
+#content{flex:1;padding:16px;overflow-y:auto;}
+.page{display:none;}.page.active{display:block;}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px;margin-bottom:12px;}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:15px;font-style:italic;margin-bottom:12px;color:var(--txt);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:var(--radius-pill);border:0.5px solid var(--border2);background:var(--bg);color:var(--txt);cursor:pointer;font-size:11px;font-weight:400;transition:all .15s;white-space:nowrap;font-family:'DM Sans',sans-serif;}
+.btn:hover{border-color:var(--pk);color:var(--pk);}
+.btn-pk{background:var(--pk);border-color:var(--pk);color:#fff!important;}
+.btn-pk:hover{background:var(--pkd);border-color:var(--pkd);}
+.btn-sm{padding:4px 10px;font-size:10px;}
+.btn-gn{background:var(--gnbg);border-color:var(--gnl);color:var(--gn)!important;}
+.btn-rd{background:var(--rdl);border-color:var(--rdl);color:var(--rd)!important;}
+.btn-bl{background:#eff6ff;border-color:var(--bll);color:var(--bl)!important;}
+.btn-wa{background:#25D366;border-color:#25D366;color:#fff!important;}
+.btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;}
+
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.fg label{font-size:10px;font-weight:500;color:var(--txt2);text-transform:uppercase;letter-spacing:0.08em;}
+.fg input,.fg select,.fg textarea{padding:8px 14px;border:0.5px solid var(--border2);border-radius:var(--radius-pill);font-size:13px;color:var(--txt);background:var(--bg);outline:none;transition:border .15s;font-family:'DM Sans',sans-serif;width:100%;}
+.fg input:focus,.fg select:focus{border-color:var(--pk);}
+.fg select{border-radius:var(--radius);}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:12px;}
+.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:13px;height:13px;stroke:var(--txt3);fill:none;stroke-width:2;}
+.search-wrap input{padding:9px 14px 9px 36px;border:0.5px solid var(--border);border-radius:var(--radius-pill);font-size:13px;width:100%;background:var(--pks);color:var(--txt);font-family:'DM Sans',sans-serif;outline:none;}
+.search-wrap input:focus{border-color:var(--pk);background:#fff;}
+
+/* CATEGORY PILLS */
+.cat-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.cat-pill{padding:5px 13px;border-radius:var(--radius-pill);border:0.5px solid var(--border);background:var(--bg);cursor:pointer;font-size:10px;font-weight:400;color:var(--txt2);font-family:'DM Sans',sans-serif;transition:all .15s;}
+.cat-pill.active{background:var(--pk);border-color:var(--pk);color:#fff;}
+
+/* ITEMS GRID */
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:14px;}
+.item-tile{background:var(--pks);border:0.5px solid var(--border);border-radius:12px;padding:10px 12px;cursor:pointer;transition:all .15s;}
+.item-tile:hover{border-color:var(--pk);background:var(--card);}
+.item-name{font-size:11px;color:var(--txt2);margin-bottom:4px;line-height:1.3;}
+.item-price{font-size:13px;font-weight:500;color:var(--txt);}
+
+/* CART */
+.cart-section{background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px;}
+.cart-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--border);}
+.cart-item:last-child{border-bottom:none;}
+.cart-item-name{flex:1;font-size:12px;color:var(--txt);}
+.cart-item-price{font-size:12px;font-weight:500;color:var(--txt);}
+.cart-rm{background:none;border:none;color:var(--txt3);cursor:pointer;font-size:16px;padding:0 4px;line-height:1;}
+.cart-rm:hover{color:var(--rd);}
+.tot-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:var(--txt2);}
+.tot-row.grand{font-size:15px;font-weight:500;color:var(--txt);border-top:0.5px solid var(--border);padding-top:8px;margin-top:6px;}
+.tot-row.grand span:last-child{color:var(--pk);}
+.divider{height:0.5px;background:var(--border);margin:12px 0;}
+
+/* PAYMENT */
+.pm-btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;}
+.pm-btn{padding:7px 14px;border-radius:var(--radius-pill);border:0.5px solid var(--border2);background:var(--bg);cursor:pointer;font-size:11px;font-weight:400;font-family:'DM Sans',sans-serif;transition:all .15s;color:var(--txt);}
+.pm-btn.sel{background:var(--pk);border-color:var(--pk);color:#fff;}
+
+/* PROCESS BTN */
+.process-btn{width:100%;padding:12px;background:var(--espresso);color:#fff;border:none;border-radius:var(--radius-pill);font-size:13px;font-weight:400;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:0.05em;margin-top:6px;transition:opacity .15s;}
+.process-btn:hover{opacity:.85;}
+
+/* RECEIPT */
+.receipt{background:var(--bg);border-radius:var(--radius);border:0.5px solid var(--border);padding:20px;max-width:360px;margin:0 auto;}
+.rcpt-top{text-align:center;padding-bottom:14px;border-bottom:0.5px dashed var(--border2);margin-bottom:12px;}
+.rcpt-name{font-family:'Cormorant Garamond',serif;font-size:18px;margin-bottom:2px;}
+.rcpt-line{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:var(--txt2);}
+.rcpt-total{display:flex;justify-content:space-between;font-size:15px;font-weight:500;padding:10px 0 0;border-top:0.5px solid var(--border);margin-top:8px;color:var(--txt);}
+
+/* APPTS */
+.appt-card{background:var(--card);border-radius:12px;border:0.5px solid var(--border);padding:14px;margin-bottom:8px;}
+.appt-time{font-size:12px;font-weight:500;color:var(--pk);margin-bottom:2px;}
+.appt-client{font-size:14px;font-weight:500;color:var(--txt);}
+.appt-svcs{font-size:11px;color:var(--txt2);margin-top:2px;}
+
+/* CLOSE */
+.close-metric{background:var(--card);border-radius:10px;border:0.5px solid var(--border);padding:12px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
+.close-label{font-size:11px;color:var(--txt2);}
+.close-val{font-size:15px;font-weight:500;color:var(--pk);}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--radius-pill);font-size:10px;font-weight:400;}
+.b-pk{background:var(--pkl);color:var(--pkd);}
+.b-gn{background:var(--gnl);color:var(--gn);}
+.b-rd{background:var(--rdl);color:var(--rd);}
+.b-yw{background:var(--ywl);color:var(--yw);}
+.b-bl{background:var(--bll);color:var(--bl);}
+.b-gr{background:#f0ede9;color:var(--txt2);}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(42,35,32,.5);z-index:500;display:none;align-items:center;justify-content:center;padding:16px;}
+.overlay.open{display:flex;}
+.modal{background:var(--bg);border-radius:20px;padding:22px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;border:0.5px solid var(--border);}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;margin-bottom:16px;color:var(--txt);}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:14px;border-top:0.5px solid var(--border);}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--espresso);color:#fff;padding:9px 20px;border-radius:var(--radius-pill);font-size:12px;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;}
+#toast.show{opacity:1;}
+#toast.err{background:var(--rd);}
+
+/* NOTIF DOT */
+.ndot{width:6px;height:6px;border-radius:50%;background:var(--rd);display:inline-block;margin-left:3px;vertical-align:middle;}
+
+/* TARJETA BADGE */
+.tarjeta-row{display:flex;align-items:center;justify-content:space-between;margin-top:4px;}
+</style>
+</head>
+<body>
+
+<!-- PIN SCREEN -->
+<div id="pin-screen" class="dark-mode">
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="lang-en-btn" onclick="setLang('en')">English</button>
+    <button class="lang-btn" id="lang-es-btn" onclick="setLang('es')">Español</button>
+  </div>
+  <div id="pin-card" class="dark">
+    <div class="pin-logo dark-logo" id="pin-logo-wrap">
+      <svg id="pin-logo-default" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <img id="pin-logo-img" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%;" src="" onerror="this.style.display='none';document.getElementById('pin-logo-default').style.display='block';"/>
+    </div>
+    <div id="pin-biz-name" class="dark">Salón</div>
+    <div id="pin-sub" class="dark">Recepción</div>
+    <div id="pin-display">
+      <span class="pin-dot dark-dot" id="pd0"></span>
+      <span class="pin-dot dark-dot" id="pd1"></span>
+      <span class="pin-dot dark-dot" id="pd2"></span>
+      <span class="pin-dot dark-dot" id="pd3"></span>
+    </div>
+    <div id="pin-keypad">
+      <button class="pin-key dark-key" onclick="pinKey(1)">1</button>
+      <button class="pin-key dark-key" onclick="pinKey(2)">2</button>
+      <button class="pin-key dark-key" onclick="pinKey(3)">3</button>
+      <button class="pin-key dark-key" onclick="pinKey(4)">4</button>
+      <button class="pin-key dark-key" onclick="pinKey(5)">5</button>
+      <button class="pin-key dark-key" onclick="pinKey(6)">6</button>
+      <button class="pin-key dark-key" onclick="pinKey(7)">7</button>
+      <button class="pin-key dark-key" onclick="pinKey(8)">8</button>
+      <button class="pin-key dark-key" onclick="pinKey(9)">9</button>
+      <button class="pin-key dark-key" onclick="pinClear()">⌫</button>
+      <button class="pin-key dark-key" onclick="pinKey(0)">0</button>
+      <button class="pin-key enter" onclick="pinSubmit()" id="pin-go">↵</button>
+    </div>
+    <div id="pin-err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div id="topbar" class="dark-bar">
+    <div id="topbar-logo" class="dark-logo-bar">
+      <svg id="topbar-logo-default" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <img id="topbar-logo-img" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%;" src="" onerror="this.style.display='none';document.getElementById('topbar-logo-default').style.display='block';"/>
+    </div>
+    <div id="topbar-loc" class="dark-text">—</div>
+    <div id="topbar-user" class="dark-text"></div>
+    <div id="lang-switch">
+      <button class="lang-top-btn dark-lang active" id="lt-en" onclick="setLang('en')">EN</button>
+      <button class="lang-top-btn dark-lang" id="lt-es" onclick="setLang('es')">ES</button>
+    </div>
+    <button id="logout-btn" class="dark-btn" onclick="doLogout()">↩</button>
+  </div>
+
+  <div id="nav-tabs">
+    <button class="ntab active" id="ntab-pos" onclick="goTo('pos')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <span id="t-pos">POS</span>
+    </button>
+    <button class="ntab" id="ntab-appointments" onclick="goTo('appointments')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span id="t-appts">Citas</span>
+      <span class="ndot" id="appt-dot" style="display:none;"></span>
+    </button>
+    <button class="ntab" id="ntab-clients" onclick="goTo('clients')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span id="t-clients">Clientes</span>
+    </button>
+    <button class="ntab" id="ntab-close" onclick="goTo('close')">
+      <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span id="t-close">Cierre</span>
+    </button>
+  </div>
+
+  <div id="content">
+
+    <!-- POS -->
+    <div class="page active" id="page-pos">
+      <div id="pos-main">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="desk-search" placeholder="Buscar servicio o producto..." oninput="deskSearchItems(this.value)"/>
+        </div>
+        <div class="cat-pills" id="desk-cats"></div>
+        <div class="items-grid" id="desk-items"></div>
+        <div class="cart-section" id="cart-section" style="display:none;">
+          <div class="card-title" id="t-cart">Carrito</div>
+          <div id="desk-cart-items"></div>
+          <div id="desk-cart-totals" style="margin:8px 0;"></div>
+          <div class="divider"></div>
+          <div class="fg">
+            <label id="t-client">Cliente</label>
+            <input type="text" id="desk-client" placeholder="Nombre..." list="desk-client-datalist" oninput="deskClientSelected();deskCheckClientNotes(this.value)" onchange="deskClientSelected();deskCheckClientNotes(this.value)"/>
+            <datalist id="desk-client-datalist"></datalist>
+            <div id="desk-client-alert" style="display:none;margin-top:4px;"></div>
+            <div class="tarjeta-row">
+              <span id="tarjeta-badge" style="font-size:11px;color:var(--txt2);">Sin Tarjeta</span>
+              <button class="btn btn-sm" onclick="deskToggleTarjetaOverride()">Override precio</button>
+            </div>
+          </div>
+          <div class="fg">
+            <label id="t-stylist">Estilista</label>
+            <select id="desk-stylist"></select>
+          </div>
+          <div style="font-size:10px;font-weight:500;color:var(--txt2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;" id="t-payment">Método de pago</div>
+          <div class="pm-btns" id="desk-pm-btns"></div>
+          <div style="margin-bottom:8px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;color:var(--txt2);">
+              <input type="checkbox" id="desk-split-toggle" onchange="deskToggleSplit()"/>
+              <span id="t-split-label">Pago dividido</span>
+            </label>
+          </div>
+          <div id="desk-split-section" style="display:none;margin-bottom:8px;border:0.5px solid var(--border);border-radius:12px;padding:12px;">
+            <div style="font-size:10px;font-weight:500;color:var(--txt2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Dividir pago</div>
+            <div id="desk-split-methods"></div>
+          </div>
+          <div id="desk-cash-section" style="display:none;margin-bottom:8px;">
+            <div class="fg" style="margin-bottom:4px;">
+              <label>Monto recibido (efectivo)</label>
+              <input type="number" id="desk-cash-received" placeholder="0.00" min="0" oninput="deskCalcChange()"/>
+              <div id="desk-cash-change" style="font-size:12px;font-weight:500;margin-top:3px;display:none;"></div>
+            </div>
+          </div>
+          <div id="desk-usd-section" style="display:none;margin-bottom:8px;">
+            <div class="fg" style="margin-bottom:4px;">
+              <label id="t-usd-amount">Monto en USD</label>
+              <input type="number" id="desk-usd" placeholder="0.00" min="0" oninput="deskCalcUSD()"/>
+              <div id="desk-usd-equiv" style="font-size:11px;color:var(--txt2);margin-top:3px;"></div>
+              <div id="desk-usd-change" style="font-size:12px;font-weight:500;margin-top:3px;display:none;"></div>
+            </div>
+          </div>
+          <div class="fg" style="margin-bottom:10px;">
+            <label>Crédito del cliente</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <div id="desk-credit-info" style="font-size:12px;color:var(--txt2);flex:1;">Sin crédito disponible</div>
+              <button class="btn btn-sm btn-gn" id="desk-credit-btn" onclick="deskApplyCredit()" style="display:none;">Aplicar</button>
+            </div>
+          </div>
+          <div class="fg" style="margin-bottom:10px;">
+            <label id="t-gc-code">Tarjeta de regalo</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="desk-gc" placeholder="GC-XXXXXX" style="text-transform:uppercase;border-radius:var(--radius-pill);"/>
+              <button class="btn btn-sm" onclick="deskApplyGC()" id="t-gc-apply">Aplicar</button>
+            </div>
+            <div id="desk-gc-info" style="font-size:11px;margin-top:3px;"></div>
+          </div>
+          <button class="process-btn" onclick="deskProcessPayment()" id="t-process">Procesar pago</button>
+        </div>
+      </div>
+      <div id="desk-receipt" style="display:none;">
+        <div class="receipt" id="desk-rcpt-content"></div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="window.print()" id="t-print">Imprimir</button>
+          <button class="btn btn-wa btn-sm" id="desk-wa-btn">WhatsApp</button>
+          <button class="btn btn-pk btn-sm" onclick="deskNewSale()" id="t-new-sale">Nueva venta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div class="page" id="page-appointments">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;" id="t-appts-title">Citas de Hoy</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn btn-pk btn-sm" onclick="openNewAppt()" id="t-new-appt-btn">+ Nueva Cita</button>
+          <select id="desk-appt-filter" class="btn btn-sm" onchange="renderDeskAppts()" style="cursor:pointer;border-radius:var(--radius-pill);padding:4px 10px;">
+            <option value="today">Hoy</option>
+            <option value="upcoming">Próximas</option>
+            </select>
+        </div>
+      </div>
+      <div id="desk-appt-list"></div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="page" id="page-clients">
+      <div style="margin-bottom:14px;">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="desk-client-search" placeholder="Buscar por nombre o teléfono..." oninput="renderDeskClients()"/>
+        </div>
+      </div>
+      <div id="desk-client-list"></div>
+    </div>
+
+    <!-- DAILY CLOSE -->
+    <div class="page" id="page-close">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;margin-bottom:16px;" id="t-close-title">Cierre del Turno</div>
+      <div id="close-content"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- NEW APPOINTMENT MODAL -->
+<div class="overlay" id="new-appt-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-title" id="t-new-appt-title">Nueva Cita</div>
+    <div class="fg">
+      <label>Teléfono / WhatsApp</label>
+      <input type="tel" id="na-client-phone" placeholder="+52 664 000 0000" oninput="deskSearchNewApptClient(this.value)"/>
+      <div id="na-client-match" style="display:none;font-size:11px;margin-top:4px;padding:5px 10px;border-radius:8px;"></div>
+    </div>
+    <div class="fg"><label>Nombre del cliente</label><input type="text" id="na-client-name" placeholder="Nombre completo..."/></div>
+    <div class="fg"><label>Fecha</label><input type="date" id="na-date"/></div>
+    <div class="fg"><label>Hora</label>
+      <select id="na-time" style="border-radius:var(--radius);">
+        <option value="9:00 AM">9:00 AM</option>
+        <option value="9:15 AM">9:15 AM</option>
+        <option value="9:30 AM">9:30 AM</option>
+        <option value="9:45 AM">9:45 AM</option>
+        <option value="10:00 AM">10:00 AM</option>
+        <option value="10:15 AM">10:15 AM</option>
+        <option value="10:30 AM">10:30 AM</option>
+        <option value="10:45 AM">10:45 AM</option>
+        <option value="11:00 AM">11:00 AM</option>
+        <option value="11:15 AM">11:15 AM</option>
+        <option value="11:30 AM">11:30 AM</option>
+        <option value="11:45 AM">11:45 AM</option>
+        <option value="12:00 PM">12:00 PM</option>
+        <option value="12:15 PM">12:15 PM</option>
+        <option value="12:30 PM">12:30 PM</option>
+        <option value="12:45 PM">12:45 PM</option>
+        <option value="1:00 PM">1:00 PM</option>
+        <option value="1:15 PM">1:15 PM</option>
+        <option value="1:30 PM">1:30 PM</option>
+        <option value="1:45 PM">1:45 PM</option>
+        <option value="2:00 PM">2:00 PM</option>
+        <option value="2:15 PM">2:15 PM</option>
+        <option value="2:30 PM">2:30 PM</option>
+        <option value="2:45 PM">2:45 PM</option>
+        <option value="3:00 PM">3:00 PM</option>
+        <option value="3:15 PM">3:15 PM</option>
+        <option value="3:30 PM">3:30 PM</option>
+        <option value="3:45 PM">3:45 PM</option>
+        <option value="4:00 PM">4:00 PM</option>
+        <option value="4:15 PM">4:15 PM</option>
+        <option value="4:30 PM">4:30 PM</option>
+        <option value="4:45 PM">4:45 PM</option>
+        <option value="5:00 PM">5:00 PM</option>
+        <option value="5:15 PM">5:15 PM</option>
+        <option value="5:30 PM">5:30 PM</option>
+        <option value="5:45 PM">5:45 PM</option>
+        <option value="6:00 PM">6:00 PM</option>
+        <option value="6:15 PM">6:15 PM</option>
+        <option value="6:30 PM">6:30 PM</option>
+      </select>
+    </div>
+    <div class="fg"><label>Servicios</label>
+      <div id="na-svc-list" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;border:0.5px solid var(--border);border-radius:12px;padding:10px;"></div>
+    </div>
+    <div class="fg"><label>Notas (opcional)</label><input type="text" id="na-notes" placeholder="Alergias, preferencias..."/></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('new-appt-modal')">Cancelar</button>
+      <button class="btn btn-pk" onclick="saveNewAppt()">Guardar cita</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="appt-modal">
+  <div class="modal">
+    <div class="modal-title" id="appt-modal-title">Cita</div>
+    <div id="appt-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('appt-modal')" id="t-close-btn">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SB_URL='https://tkthdppxhblhqjrpgryj.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRrdGhkcHB4aGJsaHFqcnBncnlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1MzYxNTIsImV4cCI6MjA5NzExMjE1Mn0.1eXZ44McaEEx4-Jpx36uGr4EoPGeXEdD8QkAavE88yo';
+
+async function sbFetch(table,method='GET',body=null,query=''){
+  const url=`${SB_URL}/rest/v1/${table}${query}`;
+  const h={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':method==='POST'?'return=representation':'','Range':'0-4999'};
+  const r=await fetch(url,{method,headers:h,body:body?JSON.stringify(body):null});
+  if(!r.ok)throw new Error(await r.text());
+  if(r.status===204)return[];
+  return r.json();
+}
+
+let lang='es';
+let pinEntry='';
+let currentUser=null;
+let userLocId=null;
+let currentApptId=null;
+let D={locations:[],staff:[],shifts:[],services:[],service_locations:[],products:[],product_locations:[],clients:[],appointments:[],appointment_services:[],transactions:[],transaction_items:[],gift_cards:[],payment_methods:[],settings:{},shift_closes:[]};
+let deskCart=[];
+let selectedPM=null;
+let appliedGC=null;
+let deskPosFilter='All';
+let deskUsers=[];
+let currentTopbarStyle='dark'; // 'dark' or 'light'
+
+const T={
+  en:{login_sub:'Front Desk Login',pin_err:'Incorrect PIN',pos:'POS',appts:'Appointments',clients:'Clients',close:'Close',cart:'Cart',client:'Client',stylist:'Assign stylist',payment:'Payment method',usd_amount:'Amount in USD',gc_code:'Gift card code',gc_apply:'Apply',process:'Process Payment',print:'Print',new_sale:'New Sale',appts_title:"Today's Appointments",new_appt:'+ New Appt',close_title:'Daily Close',search_placeholder:'Search by name or phone...',no_staff:'Select stylist...',checked_in:'Checked in',confirm_deposit:'Confirm deposit',mark_noshow:'Mark no-show',charge:'Charge',status_pending:'Pending',status_deposit_pending:'Deposit pending',status_deposit_paid:'Deposit paid',status_confirmed:'Confirmed',status_checked_in:'Checked in',status_completed:'Completed',status_cancelled:'Cancelled',status_no_show:'No show',send_summary:'Send summary to admin via WhatsApp',today:'Today',no_appts:'No appointments',close_btn:'Close',all_loc:'All',upcoming:'Upcoming',all:'All',wa_reminder:'Send reminder'},
+  es:{login_sub:'Recepción',pin_err:'PIN incorrecto',pos:'Cobro',appts:'Citas',clients:'Clientes',close:'Cierre',cart:'Carrito',client:'Cliente',stylist:'Estilista',payment:'Método de pago',usd_amount:'Cantidad en USD',gc_code:'Tarjeta de regalo',gc_apply:'Aplicar',process:'Procesar Pago',print:'Imprimir',new_sale:'Nueva Venta',appts_title:'Citas de Hoy',new_appt:'+ Nueva Cita',close_title:'Cierre del Turno',search_placeholder:'Buscar por nombre o teléfono...',no_staff:'Seleccionar estilista...',checked_in:'Registrado',confirm_deposit:'Confirmar depósito',mark_noshow:'Marcar no presentado',charge:'Cobrar',status_pending:'Pendiente',status_deposit_pending:'Depósito pendiente',status_deposit_paid:'Depósito pagado',status_confirmed:'Confirmada',status_checked_in:'Registrado',status_completed:'Completada',status_cancelled:'Cancelada',status_no_show:'No se presentó',send_summary:'Enviar resumen al admin por WhatsApp',today:'Hoy',no_appts:'Sin citas',close_btn:'Cerrar',all_loc:'Todos',upcoming:'Próximas',all:'Todas',wa_reminder:'Enviar recordatorio'}
+};
+const t=k=>T[lang][k]||T.en[k]||k;
+
+function applyTopbarStyle(style){
+  currentTopbarStyle=style;
+  const isDark=style==='dark';
+  // PIN screen
+  const ps=document.getElementById('pin-screen');
+  ps.className=isDark?'dark-mode':'light-mode';
+  document.getElementById('pin-card').className=isDark?'dark':'light';
+  document.getElementById('pin-logo-wrap').className='pin-logo '+(isDark?'dark-logo':'light-logo');
+  document.getElementById('pin-biz-name').className=isDark?'dark':'light';
+  document.getElementById('pin-sub').className=isDark?'dark':'light';
+  document.querySelectorAll('.pin-dot').forEach(d=>{ d.className='pin-dot '+(isDark?'dark-dot':'light-dot')+(d.classList.contains('filled')?' filled':''); });
+  document.querySelectorAll('.pin-key:not(.enter)').forEach(k=>k.className='pin-key '+(isDark?'dark-key':'light-key'));
+  document.querySelectorAll('.lang-btn').forEach(b=>b.className='lang-btn'+(b.classList.contains('active')?' active':'')+(isDark?'':' lang-btn-light'));
+  // Topbar
+  const tb=document.getElementById('topbar');
+  tb.className=isDark?'dark-bar':'light-bar';
+  document.getElementById('topbar-logo').className='topbar-logo '+(isDark?'dark-logo-bar':'light-logo-bar')+(document.getElementById('topbar-logo').classList.contains('show')?' show':'');
+  document.getElementById('topbar-loc').className=isDark?'dark-text':'light-text';
+  document.getElementById('topbar-user').className=isDark?'dark-text':'light-text';
+  document.getElementById('logout-btn').className=isDark?'dark-btn':'light-btn';
+  document.querySelectorAll('.lang-top-btn').forEach(b=>b.className='lang-top-btn '+(isDark?'dark-lang':'light-lang')+(b.classList.contains('active')?' active':''));
+}
+
+function applyLocationColors(primary,secondary){
+  if(primary){
+    document.documentElement.style.setProperty('--pk',primary);
+    document.documentElement.style.setProperty('--pkd',primary);
+  }
+  if(secondary){
+    document.documentElement.style.setProperty('--pkl',secondary);
+    document.documentElement.style.setProperty('--pks',secondary+'55');
+  }
+}
+
+function setLang(l){
+  lang=l;
+  document.getElementById('lang-en-btn')?.classList.toggle('active',l==='en');
+  document.getElementById('lang-es-btn')?.classList.toggle('active',l==='es');
+  document.getElementById('lt-en')?.classList.toggle('active',l==='en');
+  document.getElementById('lt-es')?.classList.toggle('active',l==='es');
+  applyTranslations();
+}
+
+function applyTranslations(){
+  document.getElementById('pin-sub').textContent=t('login_sub');
+  document.getElementById('t-pos').textContent=t('pos');
+  document.getElementById('t-appts').textContent=t('appts');
+  document.getElementById('t-clients').textContent=t('clients');
+  document.getElementById('t-close').textContent=t('close');
+  const el=id=>document.getElementById(id);
+  if(el('t-cart'))el('t-cart').textContent=t('cart');
+  if(el('t-client'))el('t-client').textContent=t('client');
+  if(el('t-stylist'))el('t-stylist').textContent=t('stylist');
+  if(el('t-payment'))el('t-payment').textContent=t('payment');
+  if(el('t-usd-amount'))el('t-usd-amount').textContent=t('usd_amount');
+  if(el('t-gc-code'))el('t-gc-code').textContent=t('gc_code');
+  if(el('t-gc-apply'))el('t-gc-apply').textContent=t('gc_apply');
+  if(el('t-process'))el('t-process').textContent=t('process');
+  if(el('t-print'))el('t-print').textContent=t('print');
+  if(el('t-new-sale'))el('t-new-sale').textContent=t('new_sale');
+  if(el('t-appts-title'))el('t-appts-title').textContent=t('appts_title');
+  if(el('t-new-appt-btn'))el('t-new-appt-btn').textContent=t('new_appt');
+  if(el('t-close-title'))el('t-close-title').textContent=t('close_title');
+  if(el('t-close-btn'))el('t-close-btn').textContent=t('close_btn');
+  if(el('desk-client-search'))el('desk-client-search').placeholder=t('search_placeholder');
+  if(el('desk-appt-filter')){
+    const opts=el('desk-appt-filter').querySelectorAll('option');
+    if(opts[0])opts[0].textContent=t('today');
+    if(opts[1])opts[1].textContent=t('upcoming');
+    // all option removed
+  }
+}
+
+// PIN
+function pinKey(n){if(pinEntry.length>=4)return;pinEntry+=n;updatePinDisplay();if(pinEntry.length===4)pinSubmit();}
+function pinClear(){if(!pinEntry.length)return;pinEntry=pinEntry.slice(0,-1);updatePinDisplay();}
+function updatePinDisplay(){for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);d.classList.toggle('filled',i<pinEntry.length);}}
+
+async function pinSubmit(){
+  if(!pinEntry)return;
+  if(!deskUsers.length){
+    try{
+      deskUsers=await sbFetch('app_users','GET',null,'?role=eq.desk');
+      const sets=await sbFetch('settings','GET',null,'?select=key,value');
+      D.settings={};sets.forEach(s=>D.settings[s.key]=s.value);
+      document.getElementById('pin-biz-name').textContent=D.settings.business_name||'Salón';
+    }catch(e){document.getElementById('pin-err').textContent='Error de conexión';return;}
+  }
+  const user=deskUsers.find(u=>u.pin===pinEntry);
+  if(user){
+    currentUser=user;pinEntry='';updatePinDisplay();
+    document.getElementById('pin-err').textContent='';
+    await startApp();
+    const rawLocId=user.location_id||null;
+    if(rawLocId){
+      const byId=D.locations.find(l=>l.id===rawLocId);
+      const byName=D.locations.find(l=>l.name.toLowerCase()===rawLocId.toLowerCase());
+      userLocId=byId?byId.id:(byName?byName.id:rawLocId);
+    } else { userLocId=null; }
+    const loc=D.locations.find(l=>l.id===userLocId)||{};
+    document.getElementById('topbar-loc').textContent=loc.name||D.settings.business_name||'Salón';
+
+    // BUG FIX: use loc.logo not loc.logo_url
+    const logoUrl=loc.logo||loc.logo_url||null;
+    if(logoUrl){
+      // Topbar logo
+      const tlImg=document.getElementById('topbar-logo-img');
+      const tlDef=document.getElementById('topbar-logo-default');
+      tlImg.src=logoUrl;tlImg.style.display='block';tlDef.style.display='none';
+      document.getElementById('topbar-logo').classList.add('show');
+      // PIN logo (for next login)
+      const plImg=document.getElementById('pin-logo-img');
+      const plDef=document.getElementById('pin-logo-default');
+      plImg.src=logoUrl;plImg.style.display='block';plDef.style.display='none';
+    } else {
+      document.getElementById('topbar-logo').classList.add('show');
+    }
+
+    // Apply location colors
+    applyLocationColors(loc.primary_color||null, loc.secondary_color||null);
+
+    // Apply topbar style toggle (per location)
+    const topbarStyle=loc.topbar_style||'dark';
+    applyTopbarStyle(topbarStyle);
+
+    renderDeskPOS();
+    checkApptNotif();
+  } else {
+    document.getElementById('pin-err').textContent=t('pin_err');
+    pinEntry='';updatePinDisplay();
+  }
+}
+
+async function startApp(){
+  await loadDeskData();
+  document.getElementById('pin-screen').style.display='none';
+  document.getElementById('app').classList.add('show');
+  document.getElementById('topbar-user').textContent=currentUser.name;
+  applyTranslations();
+  goTo('pos');
+}
+
+async function loadDeskData(){
+  try{
+    const[locs,stf,shifts,svcs,sl,prods,pl,appts,appt_svcs,txns,txn_items,gcs,pms,sets,shift_closes]=await Promise.all([
+      sbFetch('locations','GET',null,'?order=sort_order'),
+      sbFetch('staff','GET',null,'?order=name'),
+      sbFetch('shifts','GET',null,'?order=sort_order'),
+      sbFetch('services','GET',null,'?order=name'),
+      sbFetch('service_locations','GET',null,'?limit=1000'),
+      sbFetch('products','GET',null,'?order=name&limit=500'),
+      sbFetch('product_locations','GET',null,'?limit=1000'),
+      sbFetch('appointments','GET',null,'?order=date.desc,time'),
+      sbFetch('appointment_services','GET',null,''),
+      sbFetch('transactions','GET',null,'?order=created_at.desc&limit=300'),
+      sbFetch('transaction_items','GET',null,'?limit=1000'),
+      sbFetch('gift_cards','GET',null,'?order=created_at.desc'),
+      sbFetch('payment_methods','GET',null,'?order=sort_order'),
+      sbFetch('settings','GET',null,'?select=key,value'),
+      sbFetch('daily_close','GET',null,'?order=closed_at.desc&limit=50')
+    ]);
+    const[clients1,clients2]=await Promise.all([
+      sbFetch('clients','GET',null,'?order=name&offset=0&limit=1000'),
+      sbFetch('clients','GET',null,'?order=name&offset=1000&limit=1000')
+    ]);
+    const clients=[...(clients1||[]),...(clients2||[])];
+    D.locations=locs;D.staff=stf;D.shifts=shifts;
+    D.services=svcs;D.service_locations=sl;
+    D.products=prods;D.product_locations=pl;
+    D.clients=clients;D.appointments=appts;D.appointment_services=appt_svcs;
+    D.transactions=txns;D.transaction_items=txn_items;
+    D.gift_cards=gcs;D.payment_methods=pms;
+    D.settings={};sets.forEach(s=>D.settings[s.key]=s.value);
+    D.shift_closes=Array.isArray(shift_closes)?shift_closes:[];
+  }catch(e){toast('Error al cargar datos: '+e.message,true);console.error(e);}
+}
+
+function doLogout(){
+  document.getElementById('pin-screen').style.display='flex';
+  document.getElementById('app').classList.remove('show');
+  currentUser=null;userLocId=null;pinEntry='';updatePinDisplay();
+  document.getElementById('pin-err').textContent='';
+  applyTopbarStyle('dark');
+}
+
+function checkApptNotif(){
+  const n=D.appointments.filter(a=>a.location_id===userLocId&&a.date===today()&&['pending','deposit_pending','confirmed','deposit_paid'].includes(a.status)).length;
+  document.getElementById('appt-dot').style.display=n>0?'inline-block':'none';
+}
+
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const fmt=n=>(D.settings.currency_symbol||'MXN$')+(parseFloat(n||0)).toFixed(2);
+const fmtUSD=n=>'USD$'+parseFloat(n||0).toFixed(2);
+function getLocId(){
+  if(!userLocId)return null;
+  const byId=D.locations.find(l=>l.id===userLocId);
+  if(byId)return byId.id;
+  const byName=D.locations.find(l=>l.name.toLowerCase()===(userLocId||'').toLowerCase());
+  if(byName){userLocId=byName.id;return byName.id;}
+  return userLocId;
+}
+const rate=()=>parseFloat(D.settings.usd_exchange_rate||17.5);
+const gLoc=id=>D.locations.find(l=>l.id===id)||{};
+const gStaff=id=>D.staff.find(s=>s.id===id)||{};
+const gSvc=id=>D.services.find(s=>s.id===id)||{};
+
+function toast(msg,err=false){const el=document.getElementById('toast');el.textContent=msg;el.className='toast show'+(err?' err':'');setTimeout(()=>el.className='toast',2500);}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('ntab-'+page).classList.add('active');
+  if(page==='pos')renderDeskPOS();
+  if(page==='appointments')renderDeskAppts();
+  if(page==='clients')renderDeskClients();
+  if(page==='close')renderDeskClose();
+}
+
+// POS
+function renderDeskPOS(){
+  const locSvcs=D.service_locations.filter(sl=>sl.location_id===userLocId&&sl.available).map(sl=>sl.service_id);
+  const svcs=D.services.filter(s=>s.active&&(locSvcs.length===0||locSvcs.includes(s.id)));
+  const locProds=D.product_locations.filter(pl=>pl.location_id===userLocId&&pl.available).map(pl=>pl.product_id);
+  const prods=D.products.filter(p=>p.active&&(locProds.length===0||locProds.includes(p.id)));
+  const cats=['All',...new Set(svcs.map(s=>{const c=D.categories?.find?.(x=>x.id===s.category_id);return c?c.name:'Otros';}))];
+  document.getElementById('desk-cats').innerHTML=cats.map(c=>`<button class="cat-pill${deskPosFilter===c?' active':''}" onclick="setDeskFilter('${c}')">${c==='All'?'Todos':c}</button>`).join('');
+  renderDeskItems(svcs,prods);
+  const todayStaff=D.schedule?.filter(s=>s.location_id===userLocId&&s.work_date===today()).map(s=>s.staff_id)||[];
+  const staffList=[...new Set(todayStaff)].length?[...new Set(todayStaff)].map(id=>gStaff(id)):D.staff.filter(s=>s.active);
+  document.getElementById('desk-stylist').innerHTML=`<option value="">${t('no_staff')}</option>`+staffList.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('desk-client-datalist').innerHTML=D.clients.map(c=>`<option value="${c.name}">${c.name}${c.phone?' - '+c.phone:''}</option>`).join('');
+  renderDeskPM();
+  renderDeskCart();
+}
+
+function renderDeskItems(svcs,prods){
+  const filtSvcs=deskPosFilter==='All'?svcs:svcs.filter(s=>{const c=D.categories?.find?.(x=>x.id===s.category_id);return(c?c.name:'Otros')===deskPosFilter;});
+  const filtProds=deskPosFilter==='All'?prods:[];
+  document.getElementById('desk-items').innerHTML=[
+    ...filtSvcs.map(s=>`<div class="item-tile" onclick="deskAddToCart('${s.id}','service')"><div class="item-name">${s.name}</div><div class="item-price">${fmt(s.price)}</div></div>`),
+    ...filtProds.map(p=>`<div class="item-tile" style="border-color:var(--bll);" onclick="deskAddToCart('${p.id}','product')"><div class="item-name">${p.name}</div><div class="item-price" style="color:var(--bl);">${fmt(p.price)}</div></div>`)
+  ].join('')||'<div style="color:var(--txt3);font-size:12px;grid-column:1/-1;text-align:center;padding:24px;">Sin artículos disponibles</div>';
+}
+
+function setDeskFilter(f){deskPosFilter=f;renderDeskPOS();}
+
+function renderDeskPM(){
+  document.getElementById('desk-pm-btns').innerHTML=D.payment_methods.filter(p=>p.active).map(pm=>`<button class="pm-btn${selectedPM===pm.id?' sel':''}" onclick="deskSelPM('${pm.id}','${pm.type}')">${lang==='en'?pm.name:pm.name_es||pm.name}</button>`).join('');
+}
+
+let tarjetaMode='sin';
+let tarjetaOverride=false;
+
+function deskCheckClientNotes(name){
+  const el=document.getElementById('desk-client-alert');
+  if(!el||!name){if(el){el.innerHTML='';el.style.display='none';}return;}
+  const client=D.clients.find(c=>c.name.toLowerCase()===name.toLowerCase());
+  if(!client){el.innerHTML='';el.style.display='none';return;}
+  const alerts=[];
+  if(client.blacklisted)alerts.push({bg:'#fff5f4',border:'var(--rdl)',color:'var(--rd)',msg:'⛔ LISTA NEGRA — '+(client.blacklist_reason||'Sin motivo')});
+  if(parseInt(client.no_show_count||0)>=2)alerts.push({bg:'#fffbeb',border:'#fde68a',color:'var(--yw)',msg:`⚠ ${client.no_show_count} no-shows`});
+  if(client.notes)alerts.push({bg:'#eff6ff',border:'var(--bll)',color:'var(--bl)',msg:`📝 ${client.notes}`});
+  if(alerts.length){
+    el.innerHTML=alerts.map(a=>`<div style="font-size:11px;background:${a.bg};border:0.5px solid ${a.border};border-radius:8px;padding:5px 10px;color:${a.color};">${a.msg}</div>`).join('');
+    el.style.cssText='display:flex;flex-direction:column;gap:3px;margin-top:4px;';
+  } else {el.innerHTML='';el.style.display='none';}
+}
+
+function deskClientSelected(){
+  const clientName=document.getElementById('desk-client').value.trim();
+  const client=D.clients.find(c=>c.name.toLowerCase()===clientName.toLowerCase())||D.clients.find(c=>c.name.toLowerCase().includes(clientName.toLowerCase())&&clientName.length>2);
+  if(!tarjetaOverride){tarjetaMode=(client&&client.phone)?'con':'sin';applyTarjetaPrices();updateTarjetaBadge();}
+  // Show credit balance if client has one
+  const creditEl=document.getElementById('desk-credit-info');
+  const creditBtn=document.getElementById('desk-credit-btn');
+  const credit=parseFloat(client?.credit_balance||0);
+  if(credit>0&&creditEl){
+    creditEl.textContent=`✓ Crédito disponible: ${fmt(credit)}`;
+    creditEl.style.color='var(--gn)';
+    if(creditBtn)creditBtn.style.display='inline-flex';
+    window._clientCredit={id:client.id,balance:credit};
+  } else {
+    if(creditEl){creditEl.textContent='Sin crédito disponible';creditEl.style.color='var(--txt2)';}
+    if(creditBtn)creditBtn.style.display='none';
+    window._clientCredit=null;
+  }
+}
+
+function updateTarjetaBadge(){
+  const el=document.getElementById('tarjeta-badge');
+  if(el){el.textContent=tarjetaMode==='con'?'✓ Con Tarjeta':'Sin Tarjeta';el.style.color=tarjetaMode==='con'?'var(--gn)':'var(--txt2)';}
+}
+
+function applyTarjetaPrices(){
+  deskCart=deskCart.map(item=>{
+    if(item.type==='deposit')return item;
+    const svc=item.type==='service'?gSvc(item.id):null;
+    const prod=item.type==='product'?D.products.find(p=>p.id===item.id):null;
+    const src=svc||prod;
+    if(src){item.price=tarjetaMode==='con'&&src.price_con_tarjeta!=null?parseFloat(src.price_con_tarjeta):(src.price_sin_tarjeta!=null?parseFloat(src.price_sin_tarjeta):parseFloat(src.price));}
+    return item;
+  });
+  renderDeskCart();
+}
+
+function deskToggleTarjetaOverride(){
+  tarjetaOverride=!tarjetaOverride;
+  if(tarjetaOverride){tarjetaMode=tarjetaMode==='con'?'sin':'con';applyTarjetaPrices();updateTarjetaBadge();}
+}
+
+function deskAddToCart(id,type){
+  const ex=deskCart.find(i=>i.id===id&&i.type===type);
+  if(ex){ex.qty++;}else{
+    if(type==='service'){
+      const s=gSvc(id);
+      const price=tarjetaMode==='con'&&s.price_con_tarjeta!=null?parseFloat(s.price_con_tarjeta):(s.price_sin_tarjeta!=null?parseFloat(s.price_sin_tarjeta):parseFloat(s.price));
+      deskCart.push({id,name:s.name,type:'service',price,qty:1,comm_rate:s.commission_pct,comm_fixed:0});
+    }else{
+      const p=D.products.find(x=>x.id===id);
+      const price=tarjetaMode==='con'&&p.price_con_tarjeta!=null?parseFloat(p.price_con_tarjeta):(p.price_sin_tarjeta!=null?parseFloat(p.price_sin_tarjeta):parseFloat(p.price));
+      deskCart.push({id,name:p.name,type:'product',price,qty:1,comm_rate:0,comm_fixed:p.commission_fixed});
+    }
+  }
+  renderDeskCart();
+}
+
+function deskSearchItems(q){
+  const query=(q||'').toLowerCase().trim();
+  if(!query){renderDeskPOS();return;}
+  const locSvcs=(D.service_locations||[]).filter(sl=>sl.location_id===getLocId()&&sl.available).map(sl=>sl.service_id);
+  const locProds=(D.product_locations||[]).filter(pl=>pl.location_id===getLocId()&&pl.available).map(pl=>pl.product_id);
+  const svcs=D.services.filter(s=>s.active&&(locSvcs.length===0||locSvcs.includes(s.id))&&s.name.toLowerCase().includes(query));
+  const prods=D.products.filter(p=>p.active&&(locProds.length===0||locProds.includes(p.id))&&p.name.toLowerCase().includes(query));
+  document.getElementById('desk-items').innerHTML=[
+    ...svcs.map(s=>`<div class="item-tile" onclick="deskAddToCart('${s.id}','service')"><div class="item-name">${s.name}</div><div class="item-price">${fmt(s.price)}</div></div>`),
+    ...prods.map(p=>`<div class="item-tile" onclick="deskAddToCart('${p.id}','product')"><div class="item-name">${p.name}</div><div class="item-price">${fmt(p.price)}</div></div>`)
+  ].join('')||`<div style="color:var(--txt3);font-size:12px;padding:24px;text-align:center;">Sin resultados para "${query}"</div>`;
+}
+
+let splitPayments=[];
+let appliedCredit=0;
+
+function deskSelPM(id,type){
+  selectedPM=id;renderDeskPM();
+  if(!type||type==='undefined'){
+    const pm=D.payment_methods.find(p=>p.id===id);
+    const name=(pm?.name||'').toLowerCase();
+    if(name.includes('cash')||name.includes('efectivo'))type='cash';
+    else if(name.includes('usd')||name.includes('dolar'))type='usd';
+    else type='card';
+  }
+  document.getElementById('desk-usd-section').style.display=type==='usd'?'block':'none';
+  document.getElementById('desk-cash-section').style.display=type==='cash'?'block':'none';
+  if(type!=='usd'){document.getElementById('desk-usd').value='';document.getElementById('desk-usd-equiv').textContent='';document.getElementById('desk-usd-change').style.display='none';}
+  if(type!=='cash'){document.getElementById('desk-cash-received').value='';document.getElementById('desk-cash-change').style.display='none';}
+}
+
+function deskCalcChange(){
+  const received=parseFloat(document.getElementById('desk-cash-received').value)||0;
+  const sub=deskCart.reduce((s,i)=>s+i.price*i.qty,0);
+  const gcAmt=appliedGC?Math.min(appliedGC.current_balance,sub):0;
+  const total=Math.max(0,sub-gcAmt);
+  const change=received-total;
+  const el=document.getElementById('desk-cash-change');
+  if(received>0&&change>=0){el.textContent=`Cambio: ${fmt(change)}`;el.style.display='block';el.style.color='var(--gn)';}
+  else if(received>0){el.textContent=`Falta: ${fmt(Math.abs(change))}`;el.style.display='block';el.style.color='var(--rd)';}
+  else{el.style.display='none';}
+}
+
+function deskCalcUSD(){
+  const usd=parseFloat(document.getElementById('desk-usd').value)||0;
+  const mxn=usd*rate();
+  document.getElementById('desk-usd-equiv').textContent=usd>0?`= ${fmt(mxn)} (${rate()} MXN/$USD)`:'';
+  const sub=deskCart.reduce((s,i)=>s+i.price*i.qty,0);
+  const gcAmt=appliedGC?Math.min(appliedGC.current_balance,sub):0;
+  const total=Math.max(0,sub-gcAmt);
+  const totalUSD=total/rate();
+  const changeUSD=usd-totalUSD;
+  const el=document.getElementById('desk-usd-change');
+  if(usd>0&&changeUSD>0.005){el.textContent=`Cambio: ${changeUSD.toFixed(2)} USD (${fmt(changeUSD*rate())})`;el.style.display='block';el.style.color='var(--gn)';}
+  else if(usd>0&&changeUSD<-0.005){el.textContent=`Falta: ${Math.abs(changeUSD).toFixed(2)} USD`;el.style.display='block';el.style.color='var(--rd)';}
+  else{el.style.display='none';}
+}
+
+function deskToggleSplit(){
+  const on=document.getElementById('desk-split-toggle').checked;
+  document.getElementById('desk-split-section').style.display=on?'block':'none';
+  document.getElementById('desk-pm-btns').style.display=on?'none':'flex';
+  document.getElementById('desk-cash-section').style.display='none';
+  document.getElementById('desk-usd-section').style.display='none';
+  if(on){splitPayments=[];renderSplitSection();}
+  else{splitPayments=[];selectedPM=null;renderDeskPM();}
+}
+
+function renderSplitSection(){
+  const sub=deskCart.reduce((s,i)=>s+i.price*i.qty,0);
+  const gcAmt=appliedGC?Math.min(appliedGC.current_balance,sub):0;
+  const total=Math.max(0,sub-gcAmt);
+  const paid=splitPayments.reduce((s,p)=>s+parseFloat(p.amount||0),0);
+  const remaining=Math.max(0,Math.round((total-paid)*100)/100);
+  const pms=D.payment_methods.filter(p=>p.active);
+  document.getElementById('desk-split-methods').innerHTML=`
+    <div style="margin-bottom:8px;">
+      ${splitPayments.map((sp,i)=>`<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:500;min-width:60px;">${sp.pm_name}</span>
+        ${sp.pm_type==='usd'
+          ?`<div style="display:flex;flex-direction:column;gap:2px;">
+              <input type="number" value="${sp.usd_amount||''}" placeholder="USD" style="width:80px;padding:6px 10px;border:0.5px solid var(--border);border-radius:var(--radius-pill);font-size:12px;" oninput="splitPayments[${i}].usd_amount=parseFloat(this.value)||0;splitPayments[${i}].amount=Math.round((parseFloat(this.value)||0)*rate()*100)/100;renderSplitSection();"/>
+              <span style="font-size:10px;color:var(--txt2);">${sp.usd_amount>0?'= '+fmt(Math.round(sp.usd_amount*rate()*100)/100):''}</span>
+            </div>`
+          :`<input type="number" value="${sp.amount||''}" placeholder="0.00" style="width:100px;padding:6px 10px;border:0.5px solid var(--border);border-radius:var(--radius-pill);font-size:12px;" oninput="splitPayments[${i}].amount=parseFloat(this.value)||0;renderSplitSection();"/>`}
+        <button onclick="splitPayments.splice(${i},1);renderSplitSection();" style="background:none;border:none;color:var(--rd);cursor:pointer;font-size:18px;padding:0;">×</button>
+      </div>`).join('')}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">
+      ${pms.map(pm=>{
+        const pmType=pm.type&&pm.type!=='undefined'?pm.type:((pm.name||'').toLowerCase().includes('usd')||(pm.name||'').toLowerCase().includes('dolar')?'usd':(pm.name||'').toLowerCase().includes('cash')||(pm.name||'').toLowerCase().includes('efectivo')?'cash':'card');
+        const initAmount=pmType==='usd'?0:remaining.toFixed(2);
+        return`<button class="btn btn-sm" onclick="splitPayments.push({pm_id:'${pm.id}',pm_name:'${pm.name}',pm_type:'${pmType}',amount:${initAmount},usd_amount:0});renderSplitSection();">+ ${pm.name}</button>`;
+      }).join('')}
+    </div>
+    <div style="font-size:12px;display:flex;justify-content:space-between;padding-top:8px;border-top:0.5px solid var(--border);">
+      <span>Pagado: <strong>${fmt(paid)}</strong></span>
+      ${remaining>0.01?`<span style="color:var(--rd);">Restante: <strong>${fmt(remaining)}</strong></span>`:paid>total+0.01?`<span style="color:var(--gn);">Cambio: <strong>${fmt(paid-total)}</strong></span>`:`<span style="color:var(--gn);">✓ Cubierto</span>`}
+    </div>`;
+}
+
+function deskApplyCredit(){
+  if(!window._clientCredit||window._clientCredit.balance<=0)return;
+  const sub=deskCart.reduce((s,i)=>s+i.price*i.qty,0);
+  const gcAmt=appliedGC?Math.min(appliedGC.current_balance,sub):0;
+  const remaining=Math.max(0,sub-gcAmt);
+  appliedCredit=Math.min(window._clientCredit.balance,remaining);
+  const creditEl=document.getElementById('desk-credit-info');
+  const creditBtn=document.getElementById('desk-credit-btn');
+  if(creditEl)creditEl.textContent=`✓ Crédito aplicado: ${fmt(appliedCredit)}`;
+  if(creditBtn)creditBtn.style.display='none';
+  calcDeskTotals();
+  toast('Crédito aplicado');
+}
+function deskRemoveFromCart(i){deskCart.splice(i,1);renderDeskCart();}
+
+function renderDeskCart(){
+  const el=document.getElementById('desk-cart-items');
+  if(!deskCart.length){el.innerHTML='';document.getElementById('cart-section').style.display='none';return;}
+  document.getElementById('cart-section').style.display='block';
+  el.innerHTML=deskCart.map((item,i)=>`<div class="cart-item"><div class="cart-item-name">${item.qty>1?item.qty+'× ':''} ${item.name}</div><div class="cart-item-price">${fmt(item.price*item.qty)}</div><button class="cart-rm" onclick="deskRemoveFromCart(${i})">×</button></div>`).join('');
+  calcDeskTotals();
+}
+
+function calcDeskTotals(){
+  const sub=deskCart.reduce((s,i)=>s+i.price*i.qty,0);
+  const gcAmt=appliedGC?Math.min(appliedGC.current_balance,sub):0;
+  const total=Math.max(0,sub-gcAmt);
+  const creditAmt=appliedCredit?Math.min(appliedCredit,Math.max(0,sub-gcAmt)):0;
+  const finalTotal=Math.max(0,sub-gcAmt-creditAmt);
+  document.getElementById('desk-cart-totals').innerHTML=
+    `<div class="tot-row"><span>Subtotal</span><span>${fmt(sub)}</span></div>`+
+    (gcAmt>0?`<div class="tot-row" style="color:var(--gn);"><span>Tarjeta regalo</span><span>-${fmt(gcAmt)}</span></div>`:'')+
+    (creditAmt>0?`<div class="tot-row" style="color:var(--gn);"><span>Crédito cliente</span><span>-${fmt(creditAmt)}</span></div>`:'')+
+    `<div class="tot-row grand"><span>Total</span><span>${fmt(finalTotal)}</span></div>`;
+}
+
+async function deskApplyGC(){
+  const code=document.getElementById('desk-gc').value.trim().toUpperCase();
+  if(!code)return;
+  const gc=D.gift_cards.find(g=>g.code===code);
+  const info=document.getElementById('desk-gc-info');
+  if(!gc){info.style.color='var(--rd)';info.textContent='Tarjeta no encontrada.';return;}
+  if(!gc.active){info.style.color='var(--rd)';info.textContent='Tarjeta inactiva.';return;}
+  if(gc.expiry_date&&gc.expiry_date<today()){info.style.color='var(--rd)';info.textContent='Tarjeta vencida.';return;}
+  if(gc.location_id&&gc.location_id!==userLocId){info.style.color='var(--rd)';info.textContent='Esta tarjeta solo es válida en '+gLoc(gc.location_id).name;return;}
+  appliedGC=gc;
+  info.style.color='var(--gn)';info.textContent='¡Aplicada! Saldo: '+fmt(gc.current_balance);
+  calcDeskTotals();
+}
+
+async function deskProcessPayment(){
+  if(!deskCart.length){toast('Agrega artículos primero',true);return;}
+  const isSplit=document.getElementById('desk-split-toggle').checked;
+  const subCheck=deskCart.reduce((s,i)=>s+i.price*i.qty,0);
+  const gcAmtCheck=appliedGC?Math.min(appliedGC.current_balance,subCheck):0;
+  const creditAmtCheck=appliedCredit?Math.min(appliedCredit,Math.max(0,subCheck-gcAmtCheck)):0;
+  const totalCheck=Math.max(0,subCheck-gcAmtCheck-creditAmtCheck);
+  const gcCoversAll=totalCheck<=0;
+  const creditCoversAll=creditAmtCheck>0&&totalCheck<=0;
+  if(!isSplit&&!selectedPM&&!gcCoversAll&&!creditCoversAll){toast('Selecciona método de pago',true);return;}
+  if(isSplit){
+    const sub=deskCart.reduce((s,i)=>s+i.price*i.qty,0);
+    const gcAmt=appliedGC?Math.min(appliedGC.current_balance,sub):0;
+    const total=Math.max(0,sub-gcAmt);
+    const paid=splitPayments.reduce((s,p)=>s+parseFloat(p.amount||0),0);
+    // BUG FIX: tighter tolerance — 0.10 instead of 1.00
+    if(paid<total-0.10){toast(`Falta cubrir ${fmt(total-paid)}`,true);return;}
+    if(!splitPayments.length){toast('Agrega al menos un método de pago',true);return;}
+  }
+  const staffId=document.getElementById('desk-stylist').value;
+  if(!staffId){toast('Asigna un estilista',true);return;}
+  const clientName=document.getElementById('desk-client').value.trim()||'Walk-in';
+  const sub=deskCart.reduce((s,i)=>s+i.price*i.qty,0);
+  const gcAmt=appliedGC?Math.min(appliedGC.current_balance,sub):0;
+  const total=Math.max(0,sub-gcAmt);
+  const pm=isSplit?{name:'Dividido',type:'split'}:creditCoversAll?{name:'Crédito cliente',type:'credit'}:(selectedPM?D.payment_methods.find(p=>p.id===selectedPM):{name:'Tarjeta regalo',type:'giftcard'});
+  const usdAmt=isSplit?splitPayments.filter(p=>p.pm_type==='usd').reduce((s,p)=>s+parseFloat(p.usd_amount||0),0):(pm.type==='usd'?parseFloat(document.getElementById('desk-usd').value)||0:0);
+  const stf=gStaff(staffId);
+  let clientId=null;
+  if(clientName!=='Walk-in'){
+    let c=D.clients.find(x=>x.name.toLowerCase()===clientName.toLowerCase());
+    if(!c){const[nc]=await sbFetch('clients','POST',{name:clientName});c=nc;D.clients.push(c);}
+    clientId=c.id;
+  }
+  try{
+    const todayCloses=D.shift_closes.filter(sc=>sc.location_id===getLocId()&&sc.date===today());
+    const closedNums=todayCloses.map(sc=>sc.shift_number);
+    const allNums=D.shifts.map(s=>s.sort_order).sort((a,b)=>a-b);
+    const currentShiftNum=allNums.find(n=>!closedNums.includes(n))||allNums[0]||1;
+    const totalUsdAmt=isSplit?splitPayments.filter(p=>p.pm_type==='usd').reduce((s,p)=>s+parseFloat(p.usd_amount||0),0):usdAmt;
+    const splitMethodName=isSplit?splitPayments.map(p=>p.pm_name).join(' + '):(pm.name||'Tarjeta regalo');
+    const creditAmt2=appliedCredit?Math.min(appliedCredit,Math.max(0,sub-gcAmtCheck)):0;
+    const finalTotal2=Math.max(0,sub-gcAmtCheck-creditAmt2);
+    const[txn]=await sbFetch('transactions','POST',{
+      location_id:getLocId(),client_id:clientId,client_name:clientName,
+      staff_id:staffId,date:today(),shift_number:currentShiftNum,subtotal:sub,discount_amount:0,
+      tip:0,total_mxn:total,payment_method:splitMethodName,
+      paid_usd:totalUsdAmt,usd_rate:totalUsdAmt>0?rate():0,
+      paid_mxn_equivalent:totalUsdAmt*rate(),
+      gift_card_id:appliedGC?.id||null,gift_card_amount:gcAmt
+    });
+    if(isSplit&&splitPayments.length){
+      for(const sp of splitPayments){
+        const spUsdAmt=parseFloat(sp.usd_amount||0);
+        const spMxnAmt=spUsdAmt>0?Math.round(spUsdAmt*rate()*100)/100:parseFloat(sp.amount||0);
+        await sbFetch('payment_splits','POST',{transaction_id:txn.id,payment_method:sp.pm_name,payment_type:sp.pm_type,amount_mxn:spMxnAmt,amount_usd:spUsdAmt}).catch(()=>{});
+      }
+    }
+    for(const item of deskCart){
+      // BUG FIX: deposit items ARE now saved as negative line items for correct revenue tracking
+      const commRate=item.type==='service'?(item.comm_rate!=null?item.comm_rate:stf.commission_pct||0):0;
+      const commAmt=item.type==='service'?(item.price*item.qty*commRate/100):(item.type==='deposit'?0:(item.comm_fixed*item.qty));
+      await sbFetch('transaction_items','POST',{
+        transaction_id:txn.id,item_type:item.type,item_id:item.id,
+        item_name:item.name,quantity:item.qty,unit_price:item.price,
+        total_price:item.price*item.qty,
+        commission_type:item.type==='service'?'percentage':'fixed',
+        commission_rate:commRate,commission_fixed:item.comm_fixed||0,commission_amount:commAmt
+      });
+    }
+    if(creditAmt2>0&&window._clientCredit){
+      const newCreditBalance=Math.max(0,window._clientCredit.balance-creditAmt2);
+      await sbFetch(`clients?id=eq.${window._clientCredit.id}`,'PATCH',{credit_balance:newCreditBalance});
+    }
+    if(appliedGC&&gcAmt>0){
+      const newBal=appliedGC.current_balance-gcAmt;
+      await sbFetch(`gift_cards?id=eq.${appliedGC.id}`,'PATCH',{current_balance:newBal,active:newBal>0});
+      await sbFetch('gift_card_usage','POST',{gift_card_id:appliedGC.id,transaction_id:txn.id,amount_used:gcAmt,balance_before:appliedGC.current_balance,balance_after:newBal,location_id:getLocId()});
+    }
+    showDeskReceipt(txn,clientName,pm,usdAmt,gcAmt,total);
+    if(currentApptId){
+      await sbFetch(`appointments?id=eq.${currentApptId}`,'PATCH',{status:'completed',transaction_id:txn.id});
+      currentApptId=null;
+    }
+    await loadDeskData();
+  }catch(e){
+    toast('Error: '+e.message,true);console.error(e);
+    const posMain=document.getElementById('pos-main');
+    if(posMain){
+      const existing=document.getElementById('pos-error-recovery');
+      if(!existing){
+        const btn=document.createElement('div');
+        btn.id='pos-error-recovery';
+        btn.style.cssText='padding:12px;background:var(--rdl);border:0.5px solid var(--rd);border-radius:12px;margin:8px 0;text-align:center;';
+        btn.innerHTML=`<div style="font-size:12px;color:var(--rd);margin-bottom:8px;">Error al procesar. El pago NO fue registrado.</div><button class="btn btn-sm" onclick="deskNewSale()">Nueva venta</button>`;
+        posMain.insertBefore(btn,posMain.firstChild);
+      }
+    }
+  }
+}
+
+function showDeskReceipt(txn,clientName,pm,usdAmt,gcAmt,total){
+  document.getElementById('pos-main').style.display='none';
+  document.getElementById('desk-receipt').style.display='block';
+  const loc=gLoc(userLocId);
+  const sub=deskCart.reduce((s,i)=>s+i.price*i.qty,0);
+  const _txnId=txn.id,_rcptNo=txn.receipt_no,_cName=clientName,_tot=fmt(total);
+document.getElementById('desk-rcpt-content').innerHTML=`
+    <div class="rcpt-top">
+      <div class="rcpt-name">${loc.name||D.settings.business_name||'Salón'}</div>
+      <div style="font-size:11px;color:var(--txt2);">${loc.address||''}</div>
+      <div style="font-size:11px;color:var(--txt3);cursor:pointer;user-select:none;" onmousedown="deskReceiptLongPress('${_txnId}','${_rcptNo}','${_cName}','${_tot}')" onmouseup="deskReceiptLongPressCancel()" ontouchstart="deskReceiptLongPress('${_txnId}','${_rcptNo}','${_cName}','${_tot}')" ontouchend="deskReceiptLongPressCancel()">Recibo #${String(txn.receipt_no).padStart(4,'0')} · ${new Date().toLocaleString('es-MX')}</div>
+    </div>
+    ${deskCart.map(i=>`<div class="rcpt-line"><span>${i.qty>1?i.qty+'× ':''} ${i.name}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')}
+    <div style="border-top:0.5px dashed var(--border2);margin:8px 0;"></div>
+    <div class="rcpt-line"><span>Subtotal</span><span>${fmt(sub)}</span></div>
+    ${gcAmt>0?`<div class="rcpt-line" style="color:var(--gn);"><span>Tarjeta regalo</span><span>-${fmt(gcAmt)}</span></div>`:''}
+    <div class="rcpt-total"><span>Total</span><span>${fmt(total)}</span></div>
+    <div class="rcpt-line" style="margin-top:8px;"><span>Pago</span><span>${pm.name}</span></div>
+    ${usdAmt>0?`<div class="rcpt-line"><span>USD</span><span>${fmtUSD(usdAmt)} = ${fmt(usdAmt*rate())}</span></div>`:''}
+    <div class="rcpt-line"><span>Cliente</span><span>${clientName}</span></div>
+    <div style="text-align:center;color:var(--txt3);font-size:11px;margin-top:14px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px;">¡Gracias!</div>`;
+  const phone=(D.clients.find(c=>c.name===clientName)||{}).phone||'';
+  const msg=encodeURIComponent(`¡Gracias por tu visita en ${loc.name}! Tu total fue ${fmt(total)}. ¡Hasta pronto!`);
+  document.getElementById('desk-wa-btn').onclick=()=>phone?window.open(`https://wa.me/${phone.replace(/\D/g,'')}?text=${msg}`):toast('Este cliente no tiene teléfono registrado',true);
+}
+
+function deskNewSale(){
+  deskCart=[];selectedPM=null;appliedGC=null;currentApptId=null;
+  splitPayments=[];tarjetaMode='sin';tarjetaOverride=false;appliedCredit=0;window._clientCredit=null;
+  const rec=document.getElementById('pos-error-recovery');if(rec)rec.remove();
+  document.getElementById('desk-client').value='';
+  document.getElementById('desk-gc').value='';
+  document.getElementById('desk-gc-info').textContent='';
+  document.getElementById('desk-usd').value='';
+  document.getElementById('desk-usd-equiv').textContent='';
+  document.getElementById('pos-main').style.display='block';
+  document.getElementById('desk-receipt').style.display='none';
+  renderDeskPOS();
+}
+
+function deskSearchNewApptClient(phone){
+  const cleaned=phone.replace(/\D/g,'').slice(-10);
+  const matchEl=document.getElementById('na-client-match');
+  const nameEl=document.getElementById('na-client-name');
+  if(cleaned.length<8){if(matchEl)matchEl.style.display='none';return;}
+  const client=D.clients.find(c=>c.phone&&c.phone.replace(/\D/g,'').slice(-10)===cleaned);
+  if(client){
+    nameEl.value=client.name;
+    if(matchEl){
+      matchEl.style.cssText='display:block;font-size:11px;margin-top:4px;padding:5px 10px;border-radius:8px;background:#f0fdf4;border:0.5px solid #bbf7d0;color:#166534;';
+      matchEl.textContent='✓ Cliente registrada: '+client.name;
+    }
+  } else {
+    if(matchEl){
+      matchEl.style.cssText='display:block;font-size:11px;margin-top:4px;padding:5px 10px;border-radius:8px;background:#fff5f4;border:0.5px solid #fecdd3;color:#9f1239;';
+      matchEl.textContent='Teléfono no registrado — se creará cliente nuevo';
+    }
+    nameEl.value='';
+  }
+}
+
+function deskFilterApptTimes(selectedDate){
+  const sel=document.getElementById('na-time');
+  if(!sel)return;
+  const now=new Date();
+  const pad=n=>String(n).padStart(2,'0');
+  const todayStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  const isToday=selectedDate===todayStr;
+  const nowMins=isToday?now.getHours()*60+now.getMinutes()+15:0;
+  const parseSlot=t=>{
+    const [time,period]=t.split(' ');
+    const [h,m]=time.split(':').map(Number);
+    return((h%12)+(period==='PM'?12:0))*60+m;
+  };
+  let firstVisible=null;
+  Array.from(sel.options).forEach(opt=>{
+    const mins=parseSlot(opt.value);
+    const hide=isToday&&mins<=nowMins;
+    opt.style.display=hide?'none':'';
+    if(!hide&&!firstVisible)firstVisible=opt.value;
+  });
+  if(firstVisible&&(!sel.value||parseSlot(sel.value)<=nowMins))sel.value=firstVisible;
+}
+
+function openNewAppt(){
+  const now=new Date();const pad=n=>String(n).padStart(2,'0');
+  const todayStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  const maxD=new Date(now);maxD.setDate(maxD.getDate()+30);
+  const maxStr=`${maxD.getFullYear()}-${pad(maxD.getMonth()+1)}-${pad(maxD.getDate())}`;
+  const naDateEl=document.getElementById('na-date');
+  naDateEl.value=todayStr;naDateEl.min=todayStr;naDateEl.max=maxStr;
+  naDateEl.onchange=()=>deskFilterApptTimes(naDateEl.value);
+  deskFilterApptTimes(todayStr);
+  const locSvcIds=(D.service_locations||[]).filter(sl=>sl.location_id===userLocId&&sl.available).map(sl=>sl.service_id);
+  const svcs=(D.services||[]).filter(s=>s.active&&(locSvcIds.length===0||locSvcIds.includes(s.id)));
+  document.getElementById('na-svc-list').innerHTML=svcs.map(s=>`
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;padding:3px 0;">
+      <input type="checkbox" value="${s.id}" name="na-svc"/>
+      <span style="flex:1;">${s.name}</span>
+      <span style="font-size:11px;color:var(--txt2);">${fmt(s.price)}</span>
+    </label>`).join('')||'<div style="color:var(--txt3);font-size:12px;">Sin servicios disponibles</div>';
+  document.getElementById('na-client-name').value='';
+  document.getElementById('na-client-phone').value='';
+  document.getElementById('na-notes').value='';
+  const naMatch=document.getElementById('na-client-match');
+  if(naMatch){naMatch.style.display='none';naMatch.textContent='';}
+  openModal('new-appt-modal');
+}
+
+async function saveNewAppt(){
+  const clientName=document.getElementById('na-client-name').value.trim();
+  const clientPhone=document.getElementById('na-client-phone').value.trim();
+  const date=document.getElementById('na-date').value;
+  const time=document.getElementById('na-time').value;
+  const notes=document.getElementById('na-notes').value.trim();
+  const checkedSvcs=[...document.querySelectorAll('#na-svc-list input[name="na-svc"]:checked')].map(el=>el.value);
+  if(!clientName){toast('Ingresa el nombre del cliente',true);return;}
+  if(!date){toast('Selecciona una fecha',true);return;}
+  if(!checkedSvcs.length){toast('Selecciona al menos un servicio',true);return;}
+  try{
+    let client=null;
+    if(clientPhone){const cleaned=clientPhone.replace(/\D/g,'').slice(-10);client=D.clients.find(c=>c.phone&&c.phone.replace(/\D/g,'').slice(-10)===cleaned);}
+    if(!client)client=D.clients.find(c=>c.name.toLowerCase()===clientName.toLowerCase()&&!c.phone);
+    if(!client){const[nc]=await sbFetch('clients','POST',{name:clientName,phone:clientPhone||null});client=nc;if(client)D.clients.push(client);}
+    const[appt]=await sbFetch('appointments','POST',{client_id:client?.id||null,client_name:clientName,client_phone:clientPhone||null,location_id:getLocId(),date,time,notes:notes||null,status:'pending',deposit_required:0,deposit_paid:0});
+    for(const svcId of checkedSvcs){
+      const svc=D.services.find(s=>s.id===svcId);
+      if(svc)await sbFetch('appointment_services','POST',{appointment_id:appt.id,service_id:svc.id,service_name:svc.name,price:svc.price});
+    }
+    closeModal('new-appt-modal');
+    toast('Cita guardada');
+    await loadDeskData();renderDeskAppts();
+  }catch(e){toast('Error al guardar cita',true);console.error(e);}
+}
+
+function apptStatusLabel(s){return t('status_'+s)||s;}
+function apptStatusBadge(s){
+  const map={pending:'b-yw',deposit_pending:'b-bl',deposit_paid:'b-gn',confirmed:'b-gn',checked_in:'b-pk',completed:'b-gr',cancelled:'b-rd',no_show:'b-rd'};
+  return`<span class="badge ${map[s]||'b-gr'}">${apptStatusLabel(s)}</span>`;
+}
+
+function renderDeskAppts(){
+  const filter=document.getElementById('desk-appt-filter').value;
+  const todayStr=today();
+  let appts=D.appointments.filter(a=>!userLocId||a.location_id===userLocId);
+  if(filter==='today')appts=appts.filter(a=>a.date===todayStr);
+  else if(filter==='upcoming')appts=appts.filter(a=>a.date>=todayStr&&!['completed','cancelled','no_show'].includes(a.status));
+  appts.sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+  if(!appts.length){document.getElementById('desk-appt-list').innerHTML=`<div style="text-align:center;color:var(--txt3);padding:40px;font-size:13px;">${t('no_appts')}</div>`;return;}
+  document.getElementById('desk-appt-list').innerHTML=appts.map(a=>{
+    const svcs=D.appointment_services.filter(s=>s.appointment_id===a.id).map(s=>s.service_name).join(', ');
+    const isToday=a.date===todayStr;
+    const phone=a.client_phone;
+    const hoursUntil=(new Date(`${a.date}T${a.time}`)-new Date())/3600000;
+    let actions=[];
+    if(a.status==='confirmed'||a.status==='deposit_paid')actions.push(`<button class="btn btn-pk btn-sm" onclick="deskCheckIn('${a.id}')">${t('checked_in')}</button>`);
+    if(!['completed','cancelled','no_show'].includes(a.status))actions.push(`<button class="btn btn-sm" onclick="deskChargeAppt('${a.id}')">${t('charge')}</button>`);
+    // BUG FIX: add confirmation before no-show
+    if(!['completed','cancelled','no_show'].includes(a.status))actions.push(`<button class="btn btn-rd btn-sm" onclick="deskNoShow('${a.id}')">${t('mark_noshow')}</button>`);
+    if(phone&&!['completed','cancelled','no_show'].includes(a.status)&&hoursUntil>0){
+      const msg=encodeURIComponent(`Hola ${a.client_name}, recordatorio: tu cita es ${isToday?'hoy':'el '+a.date} a las ${a.time}. ¡Te esperamos!`);
+      actions.push(`<a href="https://wa.me/${phone.replace(/\D/g,'')}?text=${msg}" target="_blank" class="btn btn-wa btn-sm">${t('wa_reminder')}</a>`);
+    }
+    return`<div class="appt-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+        <div>
+          <div class="appt-time">${isToday?'· ':''} ${a.date} ${a.time}</div>
+          <div class="appt-client">${a.client_name}</div>
+          <div class="appt-svcs">${svcs||'—'}</div>
+          ${a.deposit_required>0?`<div style="font-size:11px;color:var(--yw);margin-top:2px;">Depósito: ${fmt(a.deposit_paid)}/${fmt(a.deposit_required)}</div>`:''}
+        </div>
+        ${apptStatusBadge(a.status)}
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">${actions.join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+async function deskConfirmDeposit(id){
+  const a=D.appointments.find(x=>x.id===id);if(!a)return;
+  await sbFetch(`appointments?id=eq.${id}`,'PATCH',{deposit_paid:a.deposit_required,status:'deposit_paid'});
+  toast('Depósito confirmado');await loadDeskData();renderDeskAppts();
+}
+
+async function deskCheckIn(id){
+  await sbFetch(`appointments?id=eq.${id}`,'PATCH',{status:'checked_in'});
+  toast('Cliente registrado');await loadDeskData();renderDeskAppts();
+}
+
+async function deskNoShow(id){
+  // BUG FIX: confirmation dialog before marking no-show
+  if(!confirm('¿Marcar como no presentado? Esta acción afecta el historial del cliente.'))return;
+  await sbFetch(`appointments?id=eq.${id}`,'PATCH',{status:'no_show'});
+  toast('Marcado como no presentado');await loadDeskData();renderDeskAppts();
+}
+
+function deskChargeAppt(id){
+  const a=D.appointments.find(x=>x.id===id);if(!a)return;
+  currentApptId=id;deskCart=[];
+  const depositAlreadyPaid=parseFloat(a.deposit_paid||0);
+  D.appointment_services.filter(s=>s.appointment_id===id).forEach(s=>{
+    const svc=gSvc(s.service_id);
+    deskCart.push({id:svc.id,name:s.service_name||svc.name,type:'service',price:parseFloat(s.price||svc.price),qty:1,comm_rate:svc.commission_pct,comm_fixed:0});
+  });
+  if(depositAlreadyPaid>0){
+    deskCart.push({id:null,name:'Depósito pagado (descontado)',type:'deposit',price:-depositAlreadyPaid,qty:1,comm_rate:0,comm_fixed:0});
+  }
+  document.getElementById('desk-client').value=a.client_name||'';
+  // Trigger credit check and tarjeta mode for this client
+  deskClientSelected();
+  deskCheckClientNotes(a.client_name||'');
+  document.getElementById('pos-main').style.display='block';
+  document.getElementById('desk-receipt').style.display='none';
+  goTo('pos');
+}
+
+// BUG FIX: show "and X more" instead of silently cutting at 30
+function renderDeskClients(){
+  const q=(document.getElementById('desk-client-search').value||'').toLowerCase();
+  const filtered=D.clients.filter(c=>!q||(c.name||'').toLowerCase().includes(q)||(c.phone||'').includes(q));
+  const shown=filtered.slice(0,30);
+  const more=filtered.length-30;
+  document.getElementById('desk-client-list').innerHTML=shown.map(c=>{
+    const visits=D.transactions.filter(t=>t.client_id===c.id).length;
+    return`<div class="card" style="margin-bottom:8px;padding:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:13px;font-weight:500;">${c.name}</div>
+          <div style="font-size:11px;color:var(--txt2);">${c.phone||'Sin teléfono'}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:var(--txt2);">${visits} visitas</div>
+          ${c.blacklisted?`<span class="badge b-rd">Lista negra</span>`:''}
+          ${parseInt(c.no_show_count||0)>=2?`<span class="badge b-yw">${c.no_show_count} no-shows</span>`:''}
+        </div>
+      </div>
+      ${c.phone?`<div style="margin-top:8px;"><a href="https://wa.me/${c.phone.replace(/\D/g,'')}" target="_blank" class="btn btn-wa btn-sm">WhatsApp</a></div>`:''}
+    </div>`;
+  }).join('')+
+  (more>0?`<div style="text-align:center;color:var(--txt2);font-size:12px;padding:12px;">Y ${more} más — refina la búsqueda para ver todos</div>`:'')||
+  `<div style="text-align:center;color:var(--txt3);padding:40px;">Sin resultados</div>`;
+}
+
+// BUG FIX: shift close uses transaction_items.total_price for accurate revenue
+function renderDeskClose(){
+  const todayStr=today();
+  const locId=getLocId();
+  const loc=gLoc(locId);
+  const adminPhone=(D.settings.whatsapp_admin||'').replace(/\D/g,'');
+  const shifts=D.shifts.slice().sort((a,b)=>a.sort_order-b.sort_order);
+  const todayCloses=D.shift_closes.filter(sc=>sc.location_id===locId&&sc.date===todayStr);
+  const closedNums=todayCloses.map(sc=>sc.shift_number);
+  const allNums=shifts.map(s=>s.sort_order);
+  const currentShiftNum=allNums.find(n=>!closedNums.includes(n))||null;
+  const currentShift=shifts.find(s=>s.sort_order===currentShiftNum);
+  const alreadyClosed=currentShiftNum===null;
+
+  const shiftTxns=currentShiftNum!==null?D.transactions.filter(t=>t.date===todayStr&&t.location_id===locId&&t.shift_number===currentShiftNum):[];
+
+  // BUG FIX: use transaction_items.total_price for accurate revenue
+  const shiftTxnIds=shiftTxns.map(t=>t.id);
+  const shiftItems=D.transaction_items.filter(i=>shiftTxnIds.includes(i.transaction_id));
+  const total=shiftItems.reduce((s,i)=>s+parseFloat(i.total_price||0),0);
+  const tips=shiftTxns.reduce((s,t)=>s+parseFloat(t.tip||0),0);
+
+  const byMethod={};
+  shiftTxns.forEach(t=>{
+    const txnItems=D.transaction_items.filter(i=>i.transaction_id===t.id);
+    const txnTotal=txnItems.reduce((s,i)=>s+parseFloat(i.total_price||0),0);
+    if(!byMethod[t.payment_method])byMethod[t.payment_method]={total:0,usd:0};
+    byMethod[t.payment_method].total+=txnTotal;
+    byMethod[t.payment_method].usd+=parseFloat(t.paid_usd||0);
+  });
+
+  const lines=Object.entries(byMethod).map(([m,d])=>`${m}: ${fmt(d.total)}${d.usd>0?' ('+fmtUSD(d.usd)+')':''}`);
+  const shiftLabel=currentShift?currentShift.name:`Turno ${currentShiftNum}`;
+  const waMsg=`Cierre de ${shiftLabel} — ${loc.name||'Salón'} — ${todayStr}\n\n${lines.join('\n')}\nPropinas: ${fmt(tips)}\nTOTAL: ${fmt(total)}\nTransacciones: ${shiftTxns.length}`;
+
+  const historyHtml=todayCloses.map(sc=>{
+    const sh=shifts.find(s=>s.sort_order===sc.shift_number);
+    const closedTime=new Date(sc.closed_at).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+    return`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:12px;">
+      <div>
+        <span style="font-weight:500;">${sh?sh.name:'Turno '+sc.shift_number}</span>
+        <span style="color:var(--txt2);margin-left:8px;">Cerrado a las ${closedTime}</span>
+        ${sc.handoff_note?`<div style="color:var(--bl);font-size:11px;margin-top:2px;">📝 ${sc.handoff_note}</div>`:''}
+      </div>
+      <span style="color:var(--gn);font-weight:500;">${fmt(sc.total_amount||0)}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('close-content').innerHTML=`
+    ${historyHtml?`<div class="card" style="margin-bottom:12px;">
+      <div style="font-size:10px;font-weight:500;color:var(--txt2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;">Turnos cerrados hoy</div>
+      ${historyHtml}
+    </div>`:''}
+    ${alreadyClosed
+      ?`<div class="card" style="text-align:center;padding:40px;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--pk);margin-bottom:10px;">✓</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gn);">Todos los turnos cerrados</div>
+          <div style="font-size:12px;color:var(--txt2);margin-top:6px;">${loc.name} · ${todayStr}</div>
+        </div>`
+      :`<div class="card">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:16px;margin-bottom:4px;">${shiftLabel}</div>
+          <div style="font-size:11px;color:var(--txt2);margin-bottom:16px;">${currentShift?currentShift.start_time+' a '+currentShift.end_time:''} · ${loc.name||''}</div>
+          ${Object.entries(byMethod).map(([m,d])=>`
+            <div class="close-metric">
+              <div class="close-label">${m}</div>
+              <div class="close-val">${fmt(d.total)}${d.usd>0?` (${fmtUSD(d.usd)})`:''}</div>
+            </div>`).join('')}
+          ${tips>0?`<div class="close-metric"><div class="close-label">Propinas</div><div class="close-val">${fmt(tips)}</div></div>`:''}
+          <div class="close-metric" style="background:var(--pkl);border-color:var(--pkl);">
+            <div class="close-label" style="font-size:13px;font-weight:500;">TOTAL</div>
+            <div class="close-val" style="font-size:20px;">${fmt(total)}</div>
+          </div>
+          <div style="font-size:11px;color:var(--txt2);margin-bottom:16px;">${shiftTxns.length} transacciones</div>
+          <div class="fg" style="margin-bottom:12px;">
+            <label>Nota de traspaso (opcional)</label>
+            <input type="text" id="handoff-note" placeholder="Ej: Cliente María regresa a las 3pm para retoque..."/>
+          </div>
+          ${adminPhone
+            ?`<button class="btn btn-wa" style="width:100%;justify-content:center;margin-bottom:8px;" onclick="closeShift(${currentShiftNum},'${encodeURIComponent(waMsg)}','${adminPhone}')">
+                <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor;stroke:none;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+                Cerrar ${shiftLabel} y enviar resumen
+              </button>
+              <button class="btn" style="width:100%;justify-content:center;" onclick="closeShiftOnly(${currentShiftNum})">
+                Cerrar ${shiftLabel} sin WhatsApp
+              </button>`
+            :`<button class="btn btn-pk" style="width:100%;justify-content:center;" onclick="closeShiftOnly(${currentShiftNum})">
+                Cerrar ${shiftLabel}
+              </button>
+              <div style="font-size:11px;color:var(--txt2);margin-top:6px;text-align:center;">Configura el WhatsApp del admin en Ajustes para habilitar el envío.</div>`}
+        </div>`}`;
+}
+
+async function closeShift(shiftNum,encodedMsg,adminPhone){
+  // Confirm ONCE here - doCloseShift also confirms which gets blocked in setTimeout
+  if(!confirm(`¿Cerrar Turno ${shiftNum} y enviar resumen por WhatsApp?`))return;
+  // Close shift first (synchronous confirm already done)
+  await doCloseShiftNoConfirm(shiftNum);
+  // Then open WhatsApp (must be after await but triggered by same user gesture chain)
+  const waUrl=`https://wa.me/${adminPhone}?text=${encodedMsg}`;
+  window.open(waUrl,'_blank');
+}
+async function closeShiftOnly(shiftNum){await doCloseShift(shiftNum);}
+async function doCloseShift(shiftNum){
+  if(!confirm(`¿Cerrar Turno ${shiftNum}? Esta acción no se puede deshacer desde aquí.`))return;
+  const locId=getLocId();
+  if(!locId){toast('Error: ubicación no identificada',true);return;}
+  const todayStr=today();
+  const handoffNote=document.getElementById('handoff-note')?.value?.trim()||null;
+  const shiftObj=D.shifts.find(s=>s.sort_order===shiftNum);
+  const shiftLabel=shiftObj?shiftObj.name:`Turno ${shiftNum}`;
+  const shiftTxns=D.transactions.filter(t=>t.date===todayStr&&t.location_id===locId&&t.shift_number===shiftNum);
+  const shiftTxnIds=shiftTxns.map(t=>t.id);
+  const shiftItems=D.transaction_items.filter(i=>shiftTxnIds.includes(i.transaction_id));
+  const totalAmt=shiftItems.reduce((s,i)=>s+parseFloat(i.total_price||0),0);
+  try{
+    await sbFetch('daily_close','POST',{location_id:locId,date:todayStr,shift:shiftLabel,shift_number:shiftNum,closed_at:new Date().toISOString(),total_amount:totalAmt,transaction_count:shiftTxns.length,handoff_note:handoffNote,notes:handoffNote});
+    toast(`${shiftLabel} cerrado`);
+    await loadDeskData();renderDeskClose();
+  }catch(e){toast('Error al cerrar turno',true);console.error(e);}
+}
+
+
+// HIDDEN VOID — long-press receipt number to activate
+let _voidPressTimer=null;
+function deskReceiptLongPress(txnId,receiptNo,clientName,total){
+  _voidPressTimer=setTimeout(()=>{
+    document.getElementById('desk-void-txn-id').value=txnId;
+    document.getElementById('desk-void-info').innerHTML=`Recibo <strong>#${String(receiptNo).padStart(4,'0')}</strong> · ${clientName} · <strong>${total}</strong>`;
+    document.getElementById('desk-void-reason').value='';
+    openModal('desk-void-modal');
+  },800);
+}
+function deskReceiptLongPressCancel(){if(_voidPressTimer)clearTimeout(_voidPressTimer);}
+async function doCloseShiftNoConfirm(shiftNum){
+  const locId=getLocId();
+  if(!locId){toast('Error: ubicación no identificada',true);return;}
+  const todayStr=today();
+  const handoffNote=document.getElementById('handoff-note')?.value?.trim()||null;
+  const shiftObj=D.shifts.find(s=>s.sort_order===shiftNum);
+  const shiftLabel=shiftObj?shiftObj.name:`Turno ${shiftNum}`;
+  const shiftTxns=D.transactions.filter(t=>t.date===todayStr&&t.location_id===locId&&t.shift_number===shiftNum);
+  const shiftTxnIds=shiftTxns.map(t=>t.id);
+  const shiftItems=D.transaction_items.filter(i=>shiftTxnIds.includes(i.transaction_id));
+  const totalAmt=shiftItems.reduce((s,i)=>s+parseFloat(i.total_price||0),0);
+  try{
+    await sbFetch('daily_close','POST',{location_id:locId,date:todayStr,shift:shiftLabel,shift_number:shiftNum,closed_at:new Date().toISOString(),total_amount:totalAmt,transaction_count:shiftTxns.length,handoff_note:handoffNote,notes:handoffNote});
+    toast(`${shiftLabel} cerrado`);
+    await loadDeskData();renderDeskClose();
+  }catch(e){toast('Error al cerrar turno',true);console.error(e);}
+}
+
+
+// HIDDEN VOID — long-press receipt number to activate
+_voidPressTimer=null;
+function deskReceiptLongPress(txnId,receiptNo,clientName,total){
+  _voidPressTimer=setTimeout(()=>{
+    document.getElementById('desk-void-txn-id').value=txnId;
+    document.getElementById('desk-void-info').innerHTML=`Recibo <strong>#${String(receiptNo).padStart(4,'0')}</strong> · ${clientName} · <strong>${total}</strong>`;
+    document.getElementById('desk-void-reason').value='';
+    openModal('desk-void-modal');
+  },800);
+}
+function deskReceiptLongPressCancel(){if(_voidPressTimer)clearTimeout(_voidPressTimer);}
+async function deskConfirmVoid(){
+  const id=document.getElementById('desk-void-txn-id').value;
+  const reason=document.getElementById('desk-void-reason').value.trim();
+  if(!reason){toast('El motivo es obligatorio',true);return;}
+  if(!confirm('¿Confirmas la anulación? Avisa al administrador.'))return;
+  await sbFetch(`transactions?id=eq.${id}`,'PATCH',{voided:true,void_reason:reason,voided_at:new Date().toISOString()});
+  toast('Recibo anulado — avisa al admin y procesa de nuevo');
+  closeModal('desk-void-modal');
+  deskNewSale();
+}
+
+window.addEventListener('load',async()=>{
+  applyTranslations();
+  try{
+    deskUsers=await sbFetch('app_users','GET',null,'?role=eq.desk');
+    const sets=await sbFetch('settings','GET',null,'?select=key,value');
+    D.settings={};sets.forEach(s=>D.settings[s.key]=s.value);
+    document.getElementById('pin-biz-name').textContent=D.settings.business_name||'Salón';
+    // Try to pre-load logo for first location (shows on PIN screen before login)
+    const locs=await sbFetch('locations','GET',null,'?order=sort_order&limit=1');
+    if(locs&&locs.length){
+      const firstLoc=locs[0];
+      const logoUrl=firstLoc.logo||firstLoc.logo_url||null;
+      if(logoUrl){
+        const plImg=document.getElementById('pin-logo-img');
+        const plDef=document.getElementById('pin-logo-default');
+        plImg.src=logoUrl;plImg.style.display='block';plDef.style.display='none';
+      }
+    }
+  }catch(e){console.warn('Pre-load failed',e);}
+});
+
+document.querySelectorAll('.overlay').forEach(el=>{
+  el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');});
+});
+</script>
+
+<!-- VOID MODAL - DESK (hidden feature, long-press receipt number) -->
+<div class="overlay" id="desk-void-modal">
+  <div class="modal">
+    <div class="modal-title">Anular recibo</div>
+    <input type="hidden" id="desk-void-txn-id"/>
+    <div style="font-size:13px;color:var(--txt2);margin-bottom:12px;" id="desk-void-info"></div>
+    <div style="background:var(--rdl);border-radius:10px;padding:12px;font-size:12px;color:var(--rd);margin-bottom:14px;">⚠️ Esta acción no se puede deshacer. Avisa al administrador.</div>
+    <div class="fg">
+      <label>Motivo (obligatorio)</label>
+      <input type="text" id="desk-void-reason" placeholder="Ej: Servicio incorrecto..."/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('desk-void-modal')">Cancelar</button>
+      <button class="btn btn-rd" onclick="deskConfirmVoid()">Anular</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
